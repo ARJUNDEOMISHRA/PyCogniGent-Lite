@@ -1,0 +1,95 @@
+--- a/src/pycognigent/click2cause.py
++++ b/src/pycognigent/click2cause.py
+@@ -184,14 +184,13 @@
+ 
+ 
+ def _root_nodes(seeds, count):
+-    frames = [seed for seed in seeds if seed["reason"] == "frame"]
+-    lexical = sorted(seeds, key=lambda seed: -seed["rrf_score"])
+-    # Each file gets one root before a second frame from that file consumes a slot.
+-    first_by_file = {}
+-    for seed in [*frames, *lexical]:
+-        first_by_file.setdefault(seed["path"], seed["node"])
+-    order = [*first_by_file.values(), *(seed["node"] for seed in seeds)]
+-    return list(dict.fromkeys(order))[:count]
++    selected = [s for s in seeds if s["reason"] == "frame"]
++    paths = {s["path"] for s in selected}
++    for seed in seeds:
++        if seed["path"] not in paths:
++            paths.add(seed["path"])
++            selected.append(seed)
++    return list(dict.fromkeys(s["node"] for s in [*selected, *seeds]))[:count]
+ 
+ 
+ def localize(
+@@ -255,7 +254,7 @@
+         hypotheses.append(record)
+         pending.append((seed_location, hypothesis, record, [(seed, None, ())]))
+ 
+-    # Interleave one DFS visit per live hypothesis. Each root keeps its own branch stack.
++    # Finish the current root while reserving one visit for each remaining root.
+     while pending and len(trace) < max_visits:
+         search = pending.popleft()
+         seed_location, hypothesis, record, stack = search
+@@ -321,7 +320,8 @@
+                     if n not in active
+                 )
+         if stack:
+-            pending.append(search)
++            if len(trace) < max_visits - len(pending):
++                pending.appendleft(search)
+         elif record["stop"] != "threshold":
+             record["stop"] = "exhausted"
+     suspects = [s for _, s in sorted(accepted.values(), key=lambda pair: pair[0])]
+--- a/src/pycognigent/seeder.py
++++ b/src/pycognigent/seeder.py
+@@ -9,12 +9,9 @@
+ from .representations import RepresentationIndex
+ 
+ FRAME = re.compile(
+-    r"""^[ \t|]*File[ \t]+(?P<quote>["'])(?P<path>[^\r\n]+?"""
+-    r"""(?:\r?\n(?![ \t|]*File[ \t]+)[^\r\n]*?)?)(?P=quote),[ \t]*line[ \t]+(?P<line>\d+)"""
+-    r"""(?:,[ \t]*in[ \t]+(?P<symbol>[^\r\n]+))?""",
+-    re.MULTILINE,
++    r"""^[ \t|]*File\s+["'](?P<path>.+?)["'],\s*line\s+(?P<line>\d+)"""
++    r"""(?:,\s*in\s+(?P<symbol>[^\r\n]+))?""", re.MULTILINE,
+ )
+-SOURCE_LINE = re.compile(r"\r?\n[ \t]+(\S[^\r\n]*)")
+ ELEMENT = re.compile(
+     r"\b\w+\.py\b|\b[A-Za-z_]\w*\(\)|\b[A-Za-z_]\w*\.\w+\b|\b\w+_\w+\b"
+ )
+@@ -92,9 +89,6 @@
+             key = index.locate(paths[0], frame.line)
+             if key is None:
+                 frame.status = "out_of_range"
+-                _relocate(
+-                    frame, paths[0], index, SOURCE_LINE.match(report, match.end())
+-                )
+                 continue
+             qualname = index.graph.nodes[key]["qualname"]
+             if frame.symbol == "<module>":
+@@ -104,9 +98,6 @@
+                 qualname.split(".")[-1],
+             }:
+                 frame.status = "symbol_mismatch"
+-                _relocate(
+-                    frame, paths[0], index, SOURCE_LINE.match(report, match.end())
+-                )
+                 continue
+             frame.status, frame.node, frame.resolved_line = "matched", key, frame.line
+     if frames or "Traceback (most recent call last):" in report:
+--- a/src/pycognigent/evaluator.py
++++ b/src/pycognigent/evaluator.py
+@@ -118,9 +118,9 @@
+             "max_visits": 24,
+             "max_depth": 3,
+             "provider": "offline",
+-            "root_schedule": "round_robin",
+-            "root_selection": "distinct_files_first",
+-            "frame_relocation": "unique_statement_and_function",
++            "root_schedule": "reserve_one_visit_per_later_root",
++            "root_selection": "all_frames_first",
++            "frame_relocation": "disabled",
+         },
+         "manifest_sha256": hashlib.sha256(payload).hexdigest(),
+         "summary": {name: summarize(group) for name, group in groups.items()},

@@ -1,0 +1,47 @@
+[
+  {
+    "dataset": "JetBrains-Research/lca-bug-localization",
+    "config": "py",
+    "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+    "split": "dev",
+    "path": "data/cache/lca-bug-localization/py/dev-00000-of-00001.parquet",
+    "rows": 4339,
+    "sha256": "585a9e7a68bc9b5b02687d9294b63626b344edb2fb82560224f35446ed340d10"
+  },
+  {
+    "dataset": "JetBrains-Research/lca-bug-localization",
+    "config": "py",
+    "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+    "split": "test",
+    "path": "data/cache/lca-bug-localization/py/test-00000-of-00001.parquet",
+    "rows": 50,
+    "sha256": "96c06c997caa3dc63831302db2c19a1d8273384049dafdffe49f1bbcc133410f"
+  },
+  {
+    "dataset": "JetBrains-Research/lca-bug-localization",
+    "config": "py",
+    "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+    "split": "train",
+    "path": "data/cache/lca-bug-localization/py/train-00000-of-00001.parquet",
+    "rows": 4289,
+    "sha256": "decf15da8dc75826c7cff0aa02b692d4b263d3083af2ed92d8fa5aff6ee834ce"
+  },
+  {
+    "dataset": "princeton-nlp/SWE-bench_Lite",
+    "config": "default",
+    "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+    "split": "dev",
+    "path": "data/cache/swe-bench-lite/dev-00000-of-00001.parquet",
+    "rows": 23,
+    "sha256": "8312f321838051849d2fa7c6ca071244733a3e90bb517ff6ca8186f722199b5c"
+  },
+  {
+    "dataset": "princeton-nlp/SWE-bench_Lite",
+    "config": "default",
+    "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+    "split": "test",
+    "path": "data/cache/swe-bench-lite/test-00000-of-00001.parquet",
+    "rows": 300,
+    "sha256": "7a21f37b8bc179c7db5beeb14e88ac538ba283455c776e6b2535bbfb6e3551b4"
+  }
+]

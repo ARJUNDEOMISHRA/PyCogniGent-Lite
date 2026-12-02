@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "manimcommunity/manim/229/228",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "manimcommunity/manim",
+      "base_commit": "c4c4bc0d0dd0d520050dbfa0c9b6f3d0a0af0b7d",
+      "report": "Unable to Render Point() Mobjects\n\n## Steps to reproduce the issue:\r\n\r\nRun anything that renders a `Point()` .\r\ne.g:\r\n```python\r\nclass Test(Scene):\r\n        def construct(self):\r\n                self.add(Point()) \r\n                self.wait() \r\n```\r\n## Unexpected Behaviour\r\n\r\nThis will result in a `NameError: name 'PRODUCTION_QUALITY_CAMERA_CONFIG' is not defined`.\r\nI believe this is because somewhere along the line, `Camera.adjusted_thickness()` is called, which references `PRODUCTION_QUALITY_CAMERA_CONFIG[\"pixel_width\"]` and `PRODUCTION_QUALITY_CAMERA_CONFIG[\"pixel_height\"]`\r\n\r\nhttps://github.com/ManimCommunity/manim/blob/6e5770a85f62877d476ef11c8a52d2c963aba8de/manim/camera/camera.py#L1095-L1096\r\n\r\nSince `PRODUCTION_QUALITY_CAMERA_CONFIG` doesn't really exist anymore, it's unable to get the required `pixel_height` and `pixel_width`.\r\n\r\nFull Traceback for your perusal:\r\n\r\n```shell\r\nTraceback (most recent call last):\r\n  File \"/Users/aathishs/Python/ManimEnv/manim/manim/__main__.py\", line 160, in main\r\n    scene = SceneClass()\r\n  File \"/Users/aathishs/Python/ManimEnv/manim/manim/scene/scene.py\", line 72, in __init__\r\n    self.construct()\r\n  File \"<string>\", line 5, in construct\r\n  File \"/Users/aathishs/Python/ManimEnv/manim/manim/scene/scene.py\", line 855, in wrapper\r\n    func(self, *args, **kwargs)\r\n  File \"/Users/aathishs/Python/ManimEnv/manim/manim/scene/scene.py\", line 1073, in wait\r\n    self.update_frame()\r\n  File \"/Users/aathishs/Python/ManimEnv/manim/manim/scene/scene.py\", line 250, in update_frame\r\n    self.capture_mobjects_in_camera(mobjects, **kwargs)\r\n  File \"/Users/aathishs/Python/ManimEnv/manim/manim/scene/scene.py\", line 212, in capture_mobjects_in_camera\r\n    self.camera.capture_mobjects(mobjects, **kwargs)\r\n  File \"/Users/aathishs/Python/ManimEnv/manim/manim/camera/camera.py\", line 509, in capture_mobjects\r\n    func(batch, self.pixel_array)\r\n  File \"/Users/aathishs/Python/ManimEnv/manim/manim/camera/camera.py\", line 866, in display_multiple_point_cloud_mobjects\r\n    self.adjusted_thickness(pmobject.stroke_width),\r\n  File \"/Users/aathishs/Python/ManimEnv/manim/manim/camera/camera.py\", line 1118, in adjusted_thickness\r\n    PRODUCTION_QUALITY_CAMERA_CONFIG[\"pixel_height\"],\r\nNameError: name 'PRODUCTION_QUALITY_CAMERA_CONFIG' is not defined\r\n```",
+      "gold_files": [
+        "manim/camera/camera.py",
+        "manim/config.py",
+        "manim/scene/scene_file_writer.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "837f584eb388221f0aa3cd1e5a50c7a34bd0f7c567357b784bf3a3aeb0ac2416"
+    },
+    {
+      "id": "modin-project/modin/1657/1656",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "modin-project/modin",
+      "base_commit": "36695a7890f4c9325d4e681d51e0bdcf40801775",
+      "report": "DataFrame.apply fails with function passed as string and added function parameters\n\n### System information\r\n- **OS Platform and Distribution (e.g., Linux Ubuntu 16.04)**: Linux Ubuntu 18.04\r\n- **Modin version** (`modin.__version__`): 0.7.3+153.g4f95b41\r\n- **Python version**: 3.8.3\r\n- **Code we can use to reproduce**:\r\n```\r\nimport pandas\r\nimport modin.pandas as pd\r\nimport numpy as np\r\n\r\nrows_number = 20\r\n\r\ndata = {\"col1\": np.random.randint(0, 100, rows_number), \"col2\": np.random.randint(0, 100, rows_number)}\r\nlevel_0 = np.random.choice([0, 1], rows_number)\r\nlevel_1 = np.random.choice([2, 3], rows_number)\r\nindex = pd.MultiIndex.from_arrays([level_0, level_1])\r\n\r\nfunc_kwargs = {\"level\": 0}\r\ndf_modin = pd.DataFrame(data, index=index)\r\ndf_pandas = pandas.DataFrame(data, index=index)\r\n\r\npandas_output = df_pandas.apply(\"count\", **func_kwargs)\r\nprint(\"pandas_output:\\\\n\", pandas_output)\r\n\r\nmodin_output = df_modin.apply(\"count\", **func_kwargs)\r\nprint(\"modin_output:\\\\n\", modin_output)\r\n```\r\n\r\n### Describe the problem\r\nReproducer raises exception:\r\nTraceback (most recent call last):\r\n  File \"apply_reproducer.py\", line 19, in <module>\r\n    modin_output = df_modin.apply(\"count\", **func_kwargs)\r\n  File \"/modin/modin/pandas/dataframe.py\", line 375, in apply\r\n    if axis == 0 and result.name == self.index[0]:\r\nValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()\r\n\r\n### Source code / logs\r\n\r\n",
+      "gold_files": [
+        "modin/backends/pandas/query_compiler.py",
+        "modin/pandas/base.py",
+        "modin/pandas/dataframe.py",
+        "modin/pandas/series.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "9bfc96e3fcf089da96233affe82da9bb4744cbfffa50323d11c27f6d3afd6828"
+    },
+    {
+      "id": "aws/chalice/504/501",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "aws/chalice",
+      "base_commit": "a36ad3f9b413979da9416e1dec164bf787c7c0bf",
+      "report": "Environment variables do not get passed to subprocess during package building\n\nWhen Chalice creates subprocesses to build the package it does not pass down the current set of environment variables down. This was introduced in https://github.com/aws/chalice/commit/d6b22b3e8932dd588bf5110d5e5b084d246681a4 so it is a regression over the previous behavior where the subprocess inherited the environment. This matters for any setup.py file that makes use of an environment variable.\r\n\r\nInitial issue #497 ",
+      "gold_files": [
+        "chalice/compat.py",
+        "chalice/deploy/packager.py",
+        "chalice/utils.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "bbb903fbf9ba82b4bb1d1e40a40f2c1bc5368b209ad7449425bc98929c08911a"
+    },
+    {
+      "id": "pydantic/pydantic/6541/6525",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "pydantic/pydantic",
+      "base_commit": "9c4a54d5b5505ba2f7cf50b2a1fff4288d586ba1",
+      "report": "Discriminator needs literal error when validating literal field\n\n### Initial Checks\n\n- [X] I confirm that I'm using Pydantic V2 installed directly from the `main` branch, or equivalent\n\n### Description\n\nWhen defining a `field_validator` for a `Literal` field that is used in a discriminated union, A `PydanticUserError` is raised, prompting that the field needs to be of type `Literal`.\r\n\r\nIf the 2 `field_validator`s are commented out  in the example below, the models will be created without issue.\r\n\r\nIs this expected, or is this a bug? I couldn't find any documentation referring to this edge case.\r\n\r\nThank you!\n\n### Example Code\n\n```Python\nimport typing as t\r\n\r\nfrom pydantic import BaseModel, Field, field_validator\r\n\r\n\r\nclass AnimalModel(BaseModel):\r\n    age_years: int\r\n\r\n\r\nclass CatModel(AnimalModel):\r\n    name: t.Literal[\"kitty\", \"cat\"]\r\n    favorite_lasagna_brand: str\r\n    # comment out the 2 field validators and model will work!\r\n    @field_validator(\"name\", mode=\"after\")\r\n    def replace_name(cls, v):\r\n        return \"cat\"\r\n\r\n\r\nclass SparrowModel(AnimalModel):\r\n    name: t.Literal[\"sparrow\", \"birdie\"]\r\n    color: str\r\n    # comment out the 2 field validators and model will work!\r\n    @field_validator(\"name\", mode=\"after\")\r\n    def replace_name(cls, v):\r\n        return \"sparrow\"\r\n\r\n\r\nAllowedAnimalTypes = t.Annotated[\r\n    CatModel | SparrowModel,\r\n    Field(discriminator=\"name\"),\r\n]\r\n\r\n\r\nclass ZooModel(BaseModel):\r\n    zoo_name: str\r\n    animals: t.List[AllowedAnimalTypes]\r\n\r\n\r\nif __name__ == \"__main__\":\r\n    cool_zoo = ZooModel(\r\n        zoo_name=\"Zoolandia\",\r\n        animals=[\r\n            SparrowModel(name=\"birdie\", color=\"red\", age_years=2),\r\n            CatModel(name=\"kitty\", favorite_lasagna_brand=\"Tony's\", age_years=20),\r\n        ],\r\n    )\r\n\r\n    # raises PydanticUserError(\r\n    # pydantic.errors.PydanticUserError: Model 'CatModel' needs field 'name' to be of type `Literal`\r\n    # For further information visit https://errors.pydantic.dev/2.0.2/u/discriminator-needs-literal\n```\n\n\n### Python, Pydantic & OS Version\n\n```Text\n\u276f python -c \"import pydantic.version; print(pydantic.version.version_info())\"\r\n             pydantic version: 2.0.2\r\n        pydantic-core version: 2.1.2 release build profile\r\n                 install path: /home/aloustau/sandbox/pydantic2_learning/.venv/lib/python3.10/site-packages/pydantic\r\n               python version: 3.10.6 (main, May 29 2023, 11:10:38) [GCC 11.3.0]\r\n                     platform: Linux-5.15.90.1-microsoft-standard-WSL2-x86_64-with-glibc2.35\r\n     optional deps. installed: ['typing-extensions']\n```\n\n\nSelected Assignee: @adriangb",
+      "gold_files": [
+        "pydantic/_internal/_discriminated_union.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "d18e4560572ea7f49c14a949f7c3f8bee7f1c3a5b5c01811c00a19648a8dc9cb"
+    },
+    {
+      "id": "iterative/dvc/1870/1869",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "iterative/dvc",
+      "base_commit": "50a8ad5ac30019be86c98af73a0399de0ff14772",
+      "report": "logger: logger.error() is not printing exception as it used to\n\nlogger.error used to show the exception that it was caused by, but it doesn't anymore unless you are using logger.exception. Need to either replace logger.error() with logger.exception() where needed, or make logger.error() print exception too. E.g. see https://github.com/iterative/dvc/blob/0.34.0/dvc/remote/local.py#L511",
+      "gold_files": [
+        "dvc/remote/http.py",
+        "dvc/remote/local.py",
+        "dvc/remote/s3.py",
+        "dvc/remote/ssh/__init__.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "b072c85543ed02ef9b6266c51e0ec807ab83533e16e8e33f0e5574b3238da476"
+    },
+    {
+      "id": "stevenblack/hosts/112/107",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "stevenblack/hosts",
+      "base_commit": "e993e7e82b33f4655d16f15bb3b16699158a61c1",
+      "report": "script run with --noupdate should not ask \"Do you want to update all data sources?\"\n\n> python updateHostsFile.py -n\n> \u2190[94mDo you want to update all data sources?\u2190[0m [Y/n]\n\nthe culprit is\n\n> response = \"yes\" if auto else query_yes_no(\"Do you want to update all data sources?\")\n>     if response == \"yes\" and update:\n\nquery_yes_no should not be asked for update=False set by `update = not args.noUpdate`\n",
+      "gold_files": [
+        "updateHostsFile.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "2469784339bcadb1e732c0f7bb07c8105c05c5fff3d5612af798c7c7f52d8097"
+    },
+    {
+      "id": "tweepy/tweepy/1262/1261",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "tweepy/tweepy",
+      "base_commit": "7d17d6c54ff2a9e4bdef927d19c993a08c7c8b8c",
+      "report": "Bug with list_direct_messages\n\nHi,\r\n\r\nI'm trying to use the list_direct_messages api but any time I try to iterate through the items it returns I get this error\r\n\r\nTraceback (most recent call last):\r\n  File \"reply_dm.py\", line 41, in <module>\r\n    main()\r\n  File \"reply_dm.py\", line 36, in main\r\n    check_messages(api)\r\n  File \"reply_dm.py\", line 29, in check_messages\r\n    for message in tweepy.Cursor(api.list_direct_messages).items():\r\n  File \"C:\\\\Python27\\\\bot\\\\twitter\\\\lib\\\\site-packages\\\\tweepy\\\\cursor.py\", line 195, in next\r\n    self.current_page = self.page_iterator.next()\r\n  File \"C:\\\\Python27\\\\bot\\\\twitter\\\\lib\\\\site-packages\\\\tweepy\\\\cursor.py\", line 73, in next\r\n    **self.kargs)\r\n  File \"C:\\\\Python27\\\\bot\\\\twitter\\\\lib\\\\site-packages\\\\tweepy\\\\binder.py\", line 250, in _call\r\n    return method.execute()\r\n  File \"C:\\\\Python27\\\\bot\\\\twitter\\\\lib\\\\site-packages\\\\tweepy\\\\binder.py\", line 233, in execute\r\n    raise TweepError(error_msg, resp, api_code=api_error_code)\r\ntweepy.error.TweepError: [{u'message': u'invalid cursor', u'code': 214}]\r\n\r\nNow, I may be doing something wrong, but I tested a few other API methods such as followers and others and those worked (so I think I'm using cursors properly).\r\n\r\nCan anyone confirm this is working in their version of Python?",
+      "gold_files": [
+        "tweepy/binder.py",
+        "tweepy/cursor.py",
+        "tweepy/parsers.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "a02b87e42eb065e5403ee7a0aae87a18e6dc369e3bd60e63ae6e25bc76ce07a4"
+    },
+    {
+      "id": "google/jax/1039/1033",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "google/jax",
+      "base_commit": "e71680212fac51bf5c2d13847d9967cb4d0feffa",
+      "report": "jax.random.fold_in function is using static_argnum=(1,)\n\nCurrently, the implementation of `jax.random.fold_in` function treats second argument `data` as static:\r\nhttps://github.com/google/jax/blob/4c34541c00c02fa750b63a6ea9149909e6c4078f/jax/random.py#L193\r\nIs that the intended behavior? \r\nIf I understand correctly, it means, for instance, that innocent-looking loops of sort:\r\n```python\r\nbase_key = jax.random.PRNGKey(0)\r\nfor i in range(N): \r\n   do_something_random(jax.random.fold_in(base_key, i))\r\n```\r\ncause fold_in to recompile at every iteration of the loop and take a lot of time. \r\nOn the other hand, if we jit-compile `fold_in` function, things seem to work correctly and fast; like in this gist (thanks @christopherhesse): \r\nhttps://gist.github.com/christopherhesse/f493e516b7786533d76c3ef689cb6a45\r\nShould that be the default behavior? ",
+      "gold_files": [
+        "jax/random.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "21da0bf42c51748bb508a05439d07b4100995e1a5bb8f12f019ea1cf8792a083"
+    },
+    {
+      "id": "beetbox/beets/3238/2790",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "beetbox/beets",
+      "base_commit": "4d55e6dfbb6b3da5c731353bddbebf9423643104",
+      "report": "acousticbrainz: Really small float values are stored as strings\n\n### Problem\r\n\r\nUsing the acousticbrainz plugin (I don't know if it's specific to it, it might be a wider issue), when storing really small values, they end up formatted in an exponential style, e.g. `1.82764233614e-05`. As a result, the whole (flexible, in this case) attribute ends up being treated as a string - which forbids using ranges in query, for example.\r\n\r\nHere's an example with the recording `9dcdb20b-3bdf-4d1f-842f-d3cb545bea28` on MusicBrainz. The `mood_happy` probability is really low on AcousticBrainz: http://acousticbrainz.org/api/v1/9dcdb20b-3bdf-4d1f-842f-d3cb545bea28/high-level?n=0 (field value is `0.0000182764233614`). In beets, it ends up being stored as `1.82764233614e-05`:\r\n\r\n```sh\r\n$ beet -vv acousticbrainz M83 Ludivine -f\r\nuser configuration: /root/.config/beets/config.yaml\r\ndata directory: /root/.config/beets\r\nplugin paths: /root/.config/beets/beets-alternatives/beetsplug\r\nSending event: pluginload\r\nlyrics: Disabling google source: no API key configured.\r\ninline: adding item field disc_with_title\r\ninline: adding album field spinnin_catalognum\r\nlibrary database: /root/.config/beets/beets.blb\r\nlibrary directory: /media/sao/Musique\r\nSending event: library_opened\r\nacousticbrainz: getting data for: M83 - Junk - Ludivine\r\nacousticbrainz: fetching URL: https://acousticbrainz.org/9dcdb20b-3bdf-4d1f-842f-d3cb545bea28/low-level\r\nacousticbrainz: fetching URL: https://acousticbrainz.org/9dcdb20b-3bdf-4d1f-842f-d3cb545bea28/high-level\r\nacousticbrainz: attribute danceable of M83 - Junk - Ludivine set to 0.00766881043091\r\nacousticbrainz: attribute gender of M83 - Junk - Ludivine set to male\r\nacousticbrainz: attribute genre_rosamerica of M83 - Junk - Ludivine set to cla\r\nacousticbrainz: attribute mood_acoustic of M83 - Junk - Ludivine set to 0.995353162289\r\nacousticbrainz: attribute mood_aggressive of M83 - Junk - Ludivine set to 0.042748786509\r\nacousticbrainz: attribute mood_electronic of M83 - Junk - Ludivine set to 0.0935237780213\r\nacousticbrainz: attribute mood_happy of M83 - Junk - Ludivine set to 1.82764233614e-05\r\nacousticbrainz: attribute mood_party of M83 - Junk - Ludivine set to 0.0153690651059\r\nacousticbrainz: attribute mood_relaxed of M83 - Junk - Ludivine set to 0.987963736057\r\nacousticbrainz: attribute mood_sad of M83 - Junk - Ludivine set to 0.956809282303\r\nacousticbrainz: attribute rhythm of M83 - Junk - Ludivine set to Tango\r\nacousticbrainz: attribute tonal of M83 - Junk - Ludivine set to 0.435981780291\r\nacousticbrainz: attribute voice_instrumental of M83 - Junk - Ludivine set to instrumental\r\nacousticbrainz: attribute average_loudness of M83 - Junk - Ludivine set to 0.753472864628\r\nacousticbrainz: attribute bpm of M83 - Junk - Ludivine set to 106.67628479\r\nacousticbrainz: attribute chords_changes_rate of M83 - Junk - Ludivine set to 0.0346172600985\r\nacousticbrainz: attribute chords_key of M83 - Junk - Ludivine set to D\r\nacousticbrainz: attribute chords_number_rate of M83 - Junk - Ludivine set to 0.00487567018718\r\nacousticbrainz: attribute chords_scale of M83 - Junk - Ludivine set to major\r\nacousticbrainz: attribute key_strength of M83 - Junk - Ludivine set to 0.704598069191\r\nacousticbrainz: attribute initial_key of M83 - Junk - Ludivine set to F# minor\r\nSending event: database_change\r\nSending event: write\r\n```\r\n\r\n### Setup\r\n\r\n* OS: Linux\r\n* Python version: 3.6.4\r\n* beets version: 1.4.6\r\n* Turning off plugins made problem go away (yes/no): irrelevant, I guess\r\n\r\nMy configuration (output of `beet config`) is: probably irrelevant too, I just have the plugin enabled without any configuration.\r\n",
+      "gold_files": [
+        "beets/dbcore/types.py",
+        "beetsplug/acousticbrainz.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "130bba791f0e48d543677e3f30a798035190eb5f98ca17810531db38b418d8a4"
+    },
+    {
+      "id": "archivebox/archivebox/822/821",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "repo": "archivebox/archivebox",
+      "base_commit": "3d54b1321bf8c56627aaa50efcc809cd99caee52",
+      "report": "Bug: Crash during Pinboard RSS import\n\n<!--\r\nPlease fill out the following information, \r\nfeel free to delete sections if they're not applicable \r\nor if long issue templates annoy you.\r\n(the only required section is the version information)\r\n-->\r\n\r\n#### Describe the bug\r\nUsing the Pinboard RSS parser results in a crash due to [an assertion in `index/schema.py`](https://github.com/ArchiveBox/ArchiveBox/blob/3d54b1321bf8c56627aaa50efcc809cd99caee52/archivebox/index/schema.py#L165). This assertion fails because `parsers/pinboard_rss.py` passes a `None` value as the `url` property of the `Link` object.\r\n\r\nThe `url` is set to `None` because the return value of `item.find()` is [coerced to a `bool` in `pinboard_rss.py`](https://github.com/ArchiveBox/ArchiveBox/blob/3d54b1321bf8c56627aaa50efcc809cd99caee52/archivebox/parsers/pinboard_rss.py#L24). The result of the coercion is always `False`, because the `<link>` element does not have any child elements, which is [the definition of `__bool__()` in `ElementTree.Element`](https://github.com/python/cpython/blob/3d8993a744813c5144851da5347d7b4b1885f234/Lib/xml/etree/ElementTree.py#L207). In fact, the [RSS 1.0 specification forbids any child elements of `<link>`](https://validator.w3.org/feed/docs/rss1.html#s5.5.2).\r\n\r\n#### Steps to reproduce\r\n<!--\r\nFor example:\r\n1. Ran ArchiveBox with the following config '...'\r\n2. Saw this output during archiving '....'\r\n3. UI didn't show the thing I was expecting '....'\r\n-->\r\n1. Run `curl -sSL 'https://feeds.pinboard.in/rss/u:maciej/' | archivebox add --parser=pinboard_rss`\r\n2. Python crashes with a backtrace, below.\r\n    \r\n#### Screenshots or log output\r\n##### Backtrace\r\n```logs\r\n[X] Error while loading link! [1628081549.183792] None \"None\"\r\nTraceback (most recent call last):\r\n  File \"./test_pinboard_rss.py\", line 18, in <module>\r\n    main()\r\n  File \"./test_pinboard_rss.py\", line 13, in main\r\n    items = [item for item in parse_pinboard_rss_export(args.rss_file)]\r\n  File \"./test_pinboard_rss.py\", line 13, in <listcomp>\r\n    items = [item for item in parse_pinboard_rss_export(args.rss_file)]\r\n  File \"/usr/local/lib/python3.8/site-packages/archivebox/parsers/pinboard_rss.py\", line 41, in parse_pinboard_rss_export\r\n    yield Link(\r\n  File \"<string>\", line 11, in __init__\r\n  File \"/usr/local/lib/python3.8/site-packages/archivebox/index/schema.py\", line 141, in __post_init__\r\n    self.typecheck()\r\n  File \"/usr/local/lib/python3.8/site-packages/archivebox/index/schema.py\", line 165, in typecheck\r\n    assert isinstance(self.url, str) and '://' in self.url\r\nAssertionError\r\n```\r\n<!--\r\nIf applicable, post any relevant screenshots or copy/pasted terminal output from ArchiveBox.\r\nIf you're reporting a parsing / importing error, **you must paste a copy of your redacted import file here**.\r\n-->\r\n\r\n#### ArchiveBox version\r\n*Running `dev` branch. Tested on commit 3d54b13.*\r\n<!-- Run the `archivebox version` command locally then copy paste the result here: -->\r\n```logs\r\nArchiveBox v0.6.3\r\nCpython FreeBSD FreeBSD-12.2-RELEASE-p2-amd64-64bit-ELF amd64\r\nIN_DOCKER=False DEBUG=False IS_TTY=True TZ=UTC SEARCH_BACKEND_ENGINE=ripgrep\r\n\r\n[i] Dependency versions:\r\n \u221a  ARCHIVEBOX_BINARY     v0.6.3          valid     /usr/local/bin/archivebox\r\n \u221a  PYTHON_BINARY         v3.8.10         valid     /usr/local/bin/python3.8\r\n \u221a  DJANGO_BINARY         v3.1.13         valid     /usr/local/lib/python3.8/site-packages/django/bin/django-admin.py\r\n \u221a  CURL_BINARY           v7.77.0         valid     /usr/local/bin/curl\r\n \u221a  WGET_BINARY           v1.21           valid     /usr/local/bin/wget\r\n \u221a  NODE_BINARY           v16.2.0         valid     /usr/local/bin/node\r\n \u221a  SINGLEFILE_BINARY     v0.3.26         valid     ./node_modules/single-file/cli/single-file\r\n \u221a  READABILITY_BINARY    v0.0.3          valid     ./node_modules/readability-extractor/readability-extractor\r\n \u221a  MERCURY_BINARY        v1.0.0          valid     ./node_modules/@postlight/mercury-parser/cli.js\r\n \u221a  GIT_BINARY            v2.32.0         valid     /usr/local/bin/git\r\n \u221a  YOUTUBEDL_BINARY      v2021.06.06     valid     /usr/local/bin/youtube-dl\r\n \u221a  CHROME_BINARY         v91.0.4472.164  valid     /usr/local/bin/chrome\r\n \u221a  RIPGREP_BINARY        v13.0.0         valid     /usr/local/bin/rg\r\n\r\n[i] Source-code locations:\r\n \u221a  PACKAGE_DIR           23 files        valid     /usr/local/lib/python3.8/site-packages/archivebox\r\n \u221a  TEMPLATES_DIR         3 files         valid     /usr/local/lib/python3.8/site-packages/archivebox/templates\r\n -  CUSTOM_TEMPLATES_DIR  -               disabled\r\n\r\n[i] Secrets locations:\r\n -  CHROME_USER_DATA_DIR  -               disabled\r\n -  COOKIES_FILE          -               disabled\r\n\r\n[i] Data locations:\r\n \u221a  OUTPUT_DIR            11 files        valid     /usr/home/archivebox/data\r\n \u221a  SOURCES_DIR           8 files         valid     ./sources\r\n \u221a  LOGS_DIR              3 files         valid     ./logs\r\n \u221a  ARCHIVE_DIR           877 files       valid     ./archive\r\n \u221a  CONFIG_FILE           153.0 Bytes     valid     ./ArchiveBox.conf\r\n \u221a  SQL_INDEX             6.8 MB          valid     ./index.sqlite3\r\n```\r\n<!-- Tickets without full version info will closed until it is provided,\r\nwe need the full output here to help you solve your issue -->\r\n",
+      "gold_files": [
+        "archivebox/parsers/pinboard_rss.py"
+      ],
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "test",
+      "config": "py",
+      "source_sha256": "7740ad17d10f3c7c1102ff9d66bed356dc8b3d5a966a4b983b8a892b6fa6cf6e"
+    },
+    {
+      "id": "sphinx-doc__sphinx-11445",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "sphinx-doc/sphinx",
+      "base_commit": "71db08c05197545944949d5aa76cd340e7143627",
+      "report": "Using rst_prolog removes top level headings containing a domain directive\n### Describe the bug\r\n\r\nIf `rst_prolog` is set, then any documents that contain a domain directive as the first heading (eg `:mod:`) do not render the heading correctly or include the heading in the toctree.\r\n\r\nIn the example below, if the heading of `docs/mypackage.rst` were `mypackage2` instead of `:mod:mypackage2` then the heading displays correctly.\r\nSimilarly, if you do not set `rst_prolog` then the heading will display correctly.\r\n\r\nThis appears to have been broken for some time because I can reproduce it in v4.0.0 of Sphinx\r\n\r\n### How to Reproduce\r\n\r\n```bash\r\n$ sphinx-quickstart --no-sep --project mypackage --author me -v 0.1.0 --release 0.1.0 --language en docs\r\n$ echo -e 'Welcome\\n=======\\n\\n.. toctree::\\n\\n   mypackage\\n' > docs/index.rst\r\n$ echo -e ':mod:`mypackage2`\\n=================\\n\\nContent\\n\\nSubheading\\n----------\\n' > docs/mypackage.rst\r\n$ echo -e 'rst_prolog = \"\"\"\\n.. |psf| replace:: Python Software Foundation\\n\"\"\"\\n' >> docs/conf.py\r\n$ sphinx-build -b html . _build\r\n$ grep 'mypackage2' docs/_build/index.html\r\n```\r\n\r\n`docs/index.rst`:\r\n\r\n```rst\r\nWelcome\r\n=======\r\n\r\n.. toctree::\r\n\r\n   mypackage\r\n```\r\n\r\n`docs/mypackage.rst`:\r\n\r\n```rst\r\n:mod:`mypackage2`\r\n=================\r\n\r\nContent\r\n\r\nSubheading\r\n----------\r\n```\r\n\r\n### Environment Information\r\n\r\n```text\r\nPlatform:              linux; (Linux-6.3.2-arch1-1-x86_64-with-glibc2.37)\r\nPython version:        3.11.3 (main, Apr  5 2023, 15:52:25) [GCC 12.2.1 20230201])\r\nPython implementation: CPython\r\nSphinx version:        7.1.0+/d3c91f951\r\nDocutils version:      0.20.1\r\nJinja2 version:        3.1.2\r\nPygments version:      2.15.1\r\n```\r\n\r\n\r\n### Sphinx extensions\r\n\r\n```python\r\n[]\r\n```\r\n\r\n\r\n### Additional context\r\n\r\n_No response_\n",
+      "gold_files": [
+        "sphinx/util/rst.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "d24e788fa94a437e28631cd336f4ce3aaea294776fe915376ab77ab4487f1e42"
+    },
+    {
+      "id": "sphinx-doc__sphinx-8801",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "sphinx-doc/sphinx",
+      "base_commit": "7ca279e33aebb60168d35e6be4ed059f4a68f2c1",
+      "report": "autodoc: The annotation only member in superclass is treated as \"undocumented\"\n**Describe the bug**\r\nautodoc: The annotation only member in superclass is treated as \"undocumented\".\r\n\r\n**To Reproduce**\r\n\r\n```\r\n# example.py\r\nclass Foo:\r\n    \"\"\"docstring\"\"\"\r\n    attr1: int  #: docstring\r\n\r\n\r\nclass Bar(Foo):\r\n    \"\"\"docstring\"\"\"\r\n    attr2: str  #: docstring\r\n```\r\n```\r\n# index.rst\r\n.. autoclass:: example.Bar\r\n   :members:\r\n   :inherited-members:\r\n```\r\n\r\n`Bar.attr1` is not documented. It will be shown if I give `:undoc-members:` option to the autoclass directive call. It seems the attribute is treated as undocumented.\r\n\r\n**Expected behavior**\r\nIt should be shown.\r\n\r\n**Your project**\r\nNo\r\n\r\n**Screenshots**\r\nNo\r\n\r\n**Environment info**\r\n- OS: Mac\r\n- Python version: 3.9.1\r\n- Sphinx version: HEAD of 3.x\r\n- Sphinx extensions: sphinx.ext.autodoc\r\n- Extra tools: No\r\n\r\n**Additional context**\r\nNo\r\n\n",
+      "gold_files": [
+        "sphinx/ext/autodoc/importer.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "269d909fe871e8d2209b07491e2773ecb514c8b846e99de84cc5ed94dfde419e"
+    },
+    {
+      "id": "pytest-dev__pytest-11148",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "pytest-dev/pytest",
+      "base_commit": "2f7415cfbc4b6ca62f9013f1abd27136f46b9653",
+      "report": "Module imported twice under import-mode=importlib\nIn pmxbot/pmxbot@7f189ad, I'm attempting to switch pmxbot off of pkg_resources style namespace packaging to PEP 420 namespace packages. To do so, I've needed to switch to `importlib` for the `import-mode` and re-organize the tests to avoid import errors on the tests.\r\n\r\nYet even after working around these issues, the tests are failing when the effect of `core.initialize()` doesn't seem to have had any effect.\r\n\r\nInvestigating deeper, I see that initializer is executed and performs its actions (setting a class variable `pmxbot.logging.Logger.store`), but when that happens, there are two different versions of `pmxbot.logging` present, one in `sys.modules` and another found in `tests.unit.test_commands.logging`:\r\n\r\n```\r\n=========================================================================== test session starts ===========================================================================\r\nplatform darwin -- Python 3.11.1, pytest-7.2.0, pluggy-1.0.0\r\ncachedir: .tox/python/.pytest_cache\r\nrootdir: /Users/jaraco/code/pmxbot/pmxbot, configfile: pytest.ini\r\nplugins: black-0.3.12, mypy-0.10.3, jaraco.test-5.3.0, checkdocs-2.9.0, flake8-1.1.1, enabler-2.0.0, jaraco.mongodb-11.2.1, pmxbot-1122.14.3.dev13+g7f189ad\r\ncollected 421 items / 180 deselected / 241 selected                                                                                                                       \r\nrun-last-failure: rerun previous 240 failures (skipped 14 files)\r\n\r\ntests/unit/test_commands.py E\r\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> traceback >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\r\n\r\ncls = <class 'tests.unit.test_commands.TestCommands'>\r\n\r\n    @classmethod\r\n    def setup_class(cls):\r\n        path = os.path.dirname(os.path.abspath(__file__))\r\n        configfile = os.path.join(path, 'testconf.yaml')\r\n        config = pmxbot.dictlib.ConfigDict.from_yaml(configfile)\r\n        cls.bot = core.initialize(config)\r\n>       logging.Logger.store.message(\"logged\", \"testrunner\", \"some text\")\r\nE       AttributeError: type object 'Logger' has no attribute 'store'\r\n\r\ntests/unit/test_commands.py:37: AttributeError\r\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> entering PDB >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\r\n\r\n>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> PDB post_mortem (IO-capturing turned off) >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\r\n> /Users/jaraco/code/pmxbot/pmxbot/tests/unit/test_commands.py(37)setup_class()\r\n-> logging.Logger.store.message(\"logged\", \"testrunner\", \"some text\")\r\n(Pdb) logging.Logger\r\n<class 'pmxbot.logging.Logger'>\r\n(Pdb) logging\r\n<module 'pmxbot.logging' from '/Users/jaraco/code/pmxbot/pmxbot/pmxbot/logging.py'>\r\n(Pdb) import sys\r\n(Pdb) sys.modules['pmxbot.logging']\r\n<module 'pmxbot.logging' from '/Users/jaraco/code/pmxbot/pmxbot/pmxbot/logging.py'>\r\n(Pdb) sys.modules['pmxbot.logging'] is logging\r\nFalse\r\n```\r\n\r\nI haven't yet made a minimal reproducer, but I wanted to first capture this condition.\r\n\n",
+      "gold_files": [
+        "src/_pytest/pathlib.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "ca35921a285cc92bade1cb744289171fc2a84989dabbd5cd86f84a384531f4fa"
+    },
+    {
+      "id": "pydata__xarray-4248",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "pydata/xarray",
+      "base_commit": "98dc1f4ea18738492e074e9e51ddfed5cd30ab94",
+      "report": "Feature request: show units in dataset overview\nHere's a hypothetical dataset:\r\n\r\n```\r\n<xarray.Dataset>\r\nDimensions:  (time: 3, x: 988, y: 822)\r\nCoordinates:\r\n  * x         (x) float64 ...\r\n  * y         (y) float64 ...\r\n  * time      (time) datetime64[ns] ...\r\nData variables:\r\n    rainfall  (time, y, x) float32 ...\r\n    max_temp  (time, y, x) float32 ...\r\n```\r\n\r\nIt would be really nice if the units of the coordinates and of the data variables were shown in the `Dataset` repr, for example as:\r\n\r\n```\r\n<xarray.Dataset>\r\nDimensions:  (time: 3, x: 988, y: 822)\r\nCoordinates:\r\n  * x, in metres         (x)            float64 ...\r\n  * y, in metres         (y)            float64 ...\r\n  * time                 (time)         datetime64[ns] ...\r\nData variables:\r\n    rainfall, in mm      (time, y, x)   float32 ...\r\n    max_temp, in deg C   (time, y, x)   float32 ...\r\n```\n",
+      "gold_files": [
+        "xarray/core/formatting.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "66375542f11443a9c4aca7b5ee2cb5e7617800b64873bd65ef5b1acf7665d5db"
+    },
+    {
+      "id": "psf__requests-2317",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "psf/requests",
+      "base_commit": "091991be0da19de9108dbe5e3752917fea3d7fdc",
+      "report": "method = builtin_str(method) problem\nIn requests/sessions.py is a command:\n\nmethod = builtin_str(method)\nConverts method from\nb\u2019GET\u2019\nto\n\"b'GET\u2019\"\n\nWhich is the literal string, no longer a binary string.  When requests tries to use the method \"b'GET\u2019\u201d, it gets a 404 Not Found response.\n\nI am using python3.4 and python-neutronclient (2.3.9) with requests (2.4.3).  neutronclient is broken because it uses this \"args = utils.safe_encode_list(args)\" command which converts all the values to binary string, including method.\n\nI'm not sure if this is a bug with neutronclient or a bug with requests, but I'm starting here.  Seems if requests handled the method value being a binary string, we wouldn't have any problem.\n\nAlso, I tried in python2.6 and this bug doesn't exist there. Some difference between 2.6 and 3.4 makes this not work right.\n\n",
+      "gold_files": [
+        "requests/sessions.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "a0436fbfb2a1ae4102729295ac94cf127b339c449c34e9a935474b467d6ef462"
+    },
+    {
+      "id": "pytest-dev__pytest-8365",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "pytest-dev/pytest",
+      "base_commit": "4964b468c83c06971eb743fbc57cc404f760c573",
+      "report": "tmpdir creation fails when the username contains illegal characters for directory names\n`tmpdir`, `tmpdir_factory` and `tmp_path_factory` rely on `getpass.getuser()` for determining the `basetemp` directory. I found that the user name returned by `getpass.getuser()` may return characters that are not allowed for directory names. This may lead to errors while creating the temporary directory.\r\n\r\nThe situation in which I reproduced this issue was while being logged in through an ssh connection into my Windows 10 x64 Enterprise version (1909) using an OpenSSH_for_Windows_7.7p1 server. In this configuration the command `python -c \"import getpass; print(getpass.getuser())\"` returns my domain username e.g. `contoso\\john_doe` instead of `john_doe` as when logged in regularly using a local session.\r\n\r\nWhen trying to create a temp directory in pytest through e.g. `tmpdir_factory.mktemp('foobar')` this fails with the following error message:\r\n```\r\nself = WindowsPath('C:/Users/john_doe/AppData/Local/Temp/pytest-of-contoso/john_doe')\r\nmode = 511, parents = False, exist_ok = True\r\n\r\n    def mkdir(self, mode=0o777, parents=False, exist_ok=False):\r\n        \"\"\"\r\n        Create a new directory at this given path.\r\n        \"\"\"\r\n        if self._closed:\r\n            self._raise_closed()\r\n        try:\r\n>           self._accessor.mkdir(self, mode)\r\nE           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\\\Users\\\\john_doe\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-contoso\\\\john_doe'\r\n\r\nC:\\Python38\\lib\\pathlib.py:1266: FileNotFoundError\r\n```\r\n\r\nI could also reproduce this without the complicated ssh/windows setup with pytest 6.2.2 using the following commands from a `cmd`:\r\n```bat\r\necho def test_tmpdir(tmpdir):>test_tmp.py\r\necho   pass>>test_tmp.py\r\nset LOGNAME=contoso\\john_doe\r\npy.test test_tmp.py\r\n```\r\n\r\nThanks for having a look at this!\n",
+      "gold_files": [
+        "src/_pytest/tmpdir.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "5bbb0e9c814c531ba86cb0985b944d027237ea6355c4cb1697951fff5ed81970"
+    },
+    {
+      "id": "pallets__flask-5063",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "pallets/flask",
+      "base_commit": "182ce3dd15dfa3537391c3efaf9c3ff407d134d4",
+      "report": "Flask routes to return domain/sub-domains information\nCurrently when checking **flask routes** it provides all routes but **it is no way to see which routes are assigned to which subdomain**.\r\n\r\n**Default server name:**\r\nSERVER_NAME: 'test.local'\r\n\r\n**Domains (sub-domains):**\r\ntest.test.local\r\nadmin.test.local\r\ntest.local\r\n\r\n**Adding blueprints:**\r\napp.register_blueprint(admin_blueprint,url_prefix='',subdomain='admin')\r\napp.register_blueprint(test_subdomain_blueprint,url_prefix='',subdomain='test')\r\n\r\n\r\n```\r\n$ flask routes\r\n * Tip: There are .env or .flaskenv files present. Do \"pip install python-dotenv\" to use them.\r\nEndpoint                                                 Methods    Rule\r\n-------------------------------------------------------  ---------  ------------------------------------------------\r\nadmin_blueprint.home                                      GET        /home\r\ntest_subdomain_blueprint.home                             GET        /home\r\nstatic                                                    GET        /static/<path:filename>\r\n...\r\n```\r\n\r\n\r\n**Feature request**\r\nIt will be good to see something like below (that will make more clear which route for which subdomain, because now need to go and check configuration).\r\n**If it is not possible to fix routes**, can you add or tell which method(s) should be used to get below information from flask? \r\n\r\n```\r\n$ flask routes\r\n * Tip: There are .env or .flaskenv files present. Do \"pip install python-dotenv\" to use them.\r\nDomain                Endpoint                                             Methods    Rule\r\n-----------------   ----------------------------------------------------  ----------  ------------------------------------------------\r\nadmin.test.local     admin_blueprint.home                                  GET        /home\r\ntest.test.local      test_subdomain_blueprint.home                         GET        /home\r\ntest.local           static                                                GET        /static/<path:filename>\r\n...\r\n```\r\n\n",
+      "gold_files": [
+        "src/flask/cli.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "4593a57694bb91618e68d09dc15d4eb70b65d00bfaad2e6ffb697cb95728e61d"
+    },
+    {
+      "id": "psf__requests-1963",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "psf/requests",
+      "base_commit": "110048f9837f8441ea536804115e80b69f400277",
+      "report": "`Session.resolve_redirects` copies the original request for all subsequent requests, can cause incorrect method selection\nConsider the following redirection chain:\n\n```\nPOST /do_something HTTP/1.1\nHost: server.example.com\n...\n\nHTTP/1.1 303 See Other\nLocation: /new_thing_1513\n\nGET /new_thing_1513\nHost: server.example.com\n...\n\nHTTP/1.1 307 Temporary Redirect\nLocation: //failover.example.com/new_thing_1513\n```\n\nThe intermediate 303 See Other has caused the POST to be converted to\na GET.  The subsequent 307 should preserve the GET.  However, because\n`Session.resolve_redirects` starts each iteration by copying the _original_\nrequest object, Requests will issue a POST!\n\n",
+      "gold_files": [
+        "requests/sessions.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "c46f5cd8518dd4f78b0dd9004fffd164ede9acece068eddb227c9c0a7e14fd80"
+    },
+    {
+      "id": "pylint-dev__pylint-5859",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "pylint-dev/pylint",
+      "base_commit": "182cc539b8154c0710fcea7e522267e42eba8899",
+      "report": "\"--notes\" option ignores note tags that are entirely punctuation\n### Bug description\n\nIf a note tag specified with the `--notes` option is entirely punctuation, pylint won't report a fixme warning (W0511).\r\n\r\n```python\r\n# YES: yes\r\n# ???: no\r\n```\r\n\r\n`pylint test.py --notes=\"YES,???\"` will return a fixme warning (W0511) for the first line, but not the second.\n\n### Configuration\n\n```ini\nDefault\n```\n\n\n### Command used\n\n```shell\npylint test.py --notes=\"YES,???\"\n```\n\n\n### Pylint output\n\n```shell\n************* Module test\r\ntest.py:1:1: W0511: YES: yes (fixme)\n```\n\n\n### Expected behavior\n\n```\r\n************* Module test\r\ntest.py:1:1: W0511: YES: yes (fixme)\r\ntest.py:2:1: W0511: ???: no (fixme)\r\n```\n\n### Pylint version\n\n```shell\npylint 2.12.2\r\nastroid 2.9.0\r\nPython 3.10.2 (main, Feb  2 2022, 05:51:25) [Clang 13.0.0 (clang-1300.0.29.3)]\n```\n\n\n### OS / Environment\n\nmacOS 11.6.1\n\n### Additional dependencies\n\n_No response_\n",
+      "gold_files": [
+        "pylint/checkers/misc.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "2d4f86fbd7312f879f45ac283942cc3361c5471ce146fc8c921960fb47fa7d2e"
+    },
+    {
+      "id": "pydata__xarray-4493",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "repo": "pydata/xarray",
+      "base_commit": "a5f53e203c52a7605d5db799864046471115d04f",
+      "report": "DataSet.update causes chunked dask DataArray to evalute its values eagerly \n**What happened**:\r\nUsed `DataSet.update` to update a chunked dask DataArray, but the DataArray is no longer chunked after the update.\r\n\r\n**What you expected to happen**:\r\nThe chunked DataArray should still be chunked after the update\r\n\r\n**Minimal Complete Verifiable Example**:\r\n\r\n```python\r\nfoo = xr.DataArray(np.random.randn(3, 3), dims=(\"x\", \"y\")).chunk()  # foo is chunked\r\nds = xr.Dataset({\"foo\": foo, \"bar\": (\"x\", [1, 2, 3])})  # foo is still chunked here\r\nds  # you can verify that foo is chunked\r\n```\r\n```python\r\nupdate_dict = {\"foo\": ((\"x\", \"y\"), ds.foo[1:, :]), \"bar\": (\"x\", ds.bar[1:])}\r\nupdate_dict[\"foo\"][1]  # foo is still chunked\r\n```\r\n```python\r\nds.update(update_dict)\r\nds  # now foo is no longer chunked\r\n```\r\n\r\n**Environment**:\r\n\r\n<details><summary>Output of <tt>xr.show_versions()</tt></summary>\r\n\r\n```\r\ncommit: None\r\npython: 3.8.3 (default, Jul  2 2020, 11:26:31) \r\n[Clang 10.0.0 ]\r\npython-bits: 64\r\nOS: Darwin\r\nOS-release: 19.6.0\r\nmachine: x86_64\r\nprocessor: i386\r\nbyteorder: little\r\nLC_ALL: None\r\nLANG: en_US.UTF-8\r\nLOCALE: en_US.UTF-8\r\nlibhdf5: 1.10.6\r\nlibnetcdf: None\r\n\r\nxarray: 0.16.0\r\npandas: 1.0.5\r\nnumpy: 1.18.5\r\nscipy: 1.5.0\r\nnetCDF4: None\r\npydap: None\r\nh5netcdf: None\r\nh5py: 2.10.0\r\nNio: None\r\nzarr: None\r\ncftime: None\r\nnc_time_axis: None\r\nPseudoNetCDF: None\r\nrasterio: None\r\ncfgrib: None\r\niris: None\r\nbottleneck: None\r\ndask: 2.20.0\r\ndistributed: 2.20.0\r\nmatplotlib: 3.2.2\r\ncartopy: None\r\nseaborn: None\r\nnumbagg: None\r\npint: None\r\nsetuptools: 49.2.0.post20200714\r\npip: 20.1.1\r\nconda: None\r\npytest: 5.4.3\r\nIPython: 7.16.1\r\nsphinx: None\r\n```\r\n\r\n</details>\nDataset constructor with DataArray triggers computation\nIs it intentional that creating a Dataset with a DataArray and dimension names for a single variable causes computation of that variable?  In other words, why does ```xr.Dataset(dict(a=('d0', xr.DataArray(da.random.random(10)))))``` cause the dask array to compute?\r\n\r\nA longer example:\r\n\r\n```python\r\nimport dask.array as da\r\nimport xarray as xr\r\nx = da.random.randint(1, 10, size=(100, 25))\r\nds = xr.Dataset(dict(a=xr.DataArray(x, dims=('x', 'y'))))\r\ntype(ds.a.data)\r\ndask.array.core.Array\r\n\r\n# Recreate the dataset with the same array, but also redefine the dimensions\r\nds2 = xr.Dataset(dict(a=(('x', 'y'), ds.a))\r\ntype(ds2.a.data)\r\nnumpy.ndarray\r\n```\r\n\r\n\n",
+      "gold_files": [
+        "xarray/core/variable.py"
+      ],
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "test",
+      "config": "default",
+      "source_sha256": "03716cf2ad6f4646ceef1fe362ce1ffef85fbe510fe99496285c3f9b6e2eb386"
+    }
+  ]
+}

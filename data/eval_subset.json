@@ -1,0 +1,292 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "beetbox/beets/3197/3201",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "beetbox/beets",
+      "base_commit": "728267d06c98b3696c1ba05b16b3f9b646f713e8",
+      "report": "Beets crashes on Python 3.8\n\n### Problem\r\n\r\nBeets crashes when running any command.\r\n\r\n```sh\r\n$ beet\r\nTraceback (most recent call last):\r\n  File \"C:\\\\Python38\\\\Scripts\\\\beet-script.py\", line 11, in <module>\r\n    load_entry_point('beets==1.4.8', 'console_scripts', 'beet')()\r\n  File \"C:\\\\Python38\\\\lib\\\\site-packages\\\\beets-1.4.8-py3.8.egg\\\\beets\\\\ui\\\\__init__.py\r\n\", line 1266, in main\r\n    _raw_main(args)\r\n  File \"C:\\\\Python38\\\\lib\\\\site-packages\\\\beets-1.4.8-py3.8.egg\\\\beets\\\\ui\\\\__init__.py\r\n\", line 1249, in _raw_main\r\n    subcommands, plugins, lib = _setup(options, lib)\r\n  File \"C:\\\\Python38\\\\lib\\\\site-packages\\\\beets-1.4.8-py3.8.egg\\\\beets\\\\ui\\\\__init__.py\r\n\", line 1144, in _setup\r\n    lib = _open_library(config)\r\n  File \"C:\\\\Python38\\\\lib\\\\site-packages\\\\beets-1.4.8-py3.8.egg\\\\beets\\\\ui\\\\__init__.py\r\n\", line 1201, in _open_library\r\n    get_path_formats(),\r\n  File \"C:\\\\Python38\\\\lib\\\\site-packages\\\\beets-1.4.8-py3.8.egg\\\\beets\\\\ui\\\\__init__.py\r\n\", line 619, in get_path_formats\r\n    path_formats.append((query, Template(view.as_str())))\r\n  File \"C:\\\\Python38\\\\lib\\\\site-packages\\\\beets-1.4.8-py3.8.egg\\\\beets\\\\util\\\\functempl\r\nate.py\", line 558, in __init__\r\n    self.compiled = self.translate()\r\n  File \"C:\\\\Python38\\\\lib\\\\site-packages\\\\beets-1.4.8-py3.8.egg\\\\beets\\\\util\\\\functempl\r\nate.py\", line 591, in translate\r\n    func = compile_func(\r\n  File \"C:\\\\Python38\\\\lib\\\\site-packages\\\\beets-1.4.8-py3.8.egg\\\\beets\\\\util\\\\functempl\r\nate.py\", line 147, in compile_func\r\n    prog = compile(mod, '<generated>', 'exec')\r\nTypeError: required field \"type_ignores\" missing from Module\r\n```\r\n\r\n### Setup\r\n\r\n* OS: Windows 10 64-bit\r\n* Python version: Python 3.8a3\r\n* beets version: 1.4.8 (git-master)\r\n* Turning off plugins made problem go away (yes/no): no\r\n\r\nMy configuration (output of `beet config`) is:\r\n\r\n```yaml\r\nempty\r\n```\r\n\r\nI've also compiled the wheel from git master obviously, I was having this issue from just installing it from pip normally, so I thought doing this manually would solve my issues, but it didn't. I don't really understand why this error occurs, but I imagine it has something to do with the dependencies of this project.",
+      "gold_files": [
+        "beets/dbcore/db.py",
+        "beets/util/confit.py",
+        "beetsplug/discogs.py",
+        "beetsplug/lyrics.py",
+        "beetsplug/metasync/itunes.py"
+      ],
+      "source_sha256": "78a6593718c4f31a18f29683539e4eebb5962c0a75f082b3edaff10e01ba4cde"
+    },
+    {
+      "id": "bids-standard/pybids/1009/970",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "bids-standard/pybids",
+      "base_commit": "fd7f0d92f62fbae0c6f77a03f38269b1782a5325",
+      "report": "BIDSLayoutIndexer not passed to derivative layouts\n\nThe following will not respect the indexer preference for the derivative layouts\r\n\r\n````\r\n    indexer = BIDSLayoutIndexer(index_metadata=False)\r\n    layout = BIDSLayout(preproc_dir, derivatives=preproc_dir, indexer=indexer)\r\n```\r\n",
+      "gold_files": [
+        "bids/layout/layout.py"
+      ],
+      "source_sha256": "dad1f9a4ea807b249527cea74787b1abe816bf2b2aa1e51c5649ee5bf418593b"
+    },
+    {
+      "id": "cornellius-gp/gpytorch/621/620",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "cornellius-gp/gpytorch",
+      "base_commit": "6a235fb6ec339e77a86a3cb20c715071c71ac9fc",
+      "report": "[Bug] psd_safe_cholesky less stable with small noise\n\n# \ud83d\udc1b Bug\r\n\r\nI'm getting errors (see below) now from `psd_safe_cholesky` which weren't there a few commits back.\r\n\r\n* Current commit has this error: 6a235fb6ec339e77a86a3cb20c715071c71ac9fc\r\n* A recent commit without this error: 308a18094d31d5cd2fbb7d942212669141dd8cec. I'm not sure what the *most* recent commit without this error is, though.\r\n\r\n## To reproduce\r\n\r\n```python\r\nimport torch\r\nimport gpytorch\r\n\r\ndevice = \"cuda\"\r\n\r\ntrain_x = torch.tensor([\r\n    [-55.5527, -42.9031],\r\n    [ 63.1439, -36.1096],\r\n    [-44.4039, -51.3083],\r\n    [-37.9279,  44.9540],\r\n    [-54.8894,   1.7219],\r\n    [-26.8499, -40.2266],\r\n    [ 17.5439,  26.0574],\r\n    [-31.0171,  -2.4689],\r\n    [ 37.8813, -39.7865],\r\n    [-10.5718,  67.5785],\r\n    [ 13.2326, -45.9986],\r\n    [ 51.3409, -21.4855],\r\n    [ 64.9224, -52.7161],\r\n    [ 13.1864,  63.9087],\r\n    [-67.8713, -59.4553],\r\n    [  3.3758,  13.9108],\r\n    [ 12.1702,  35.1921],\r\n    [ 47.5776,  69.5157],\r\n    [ -7.5170,  59.2905],\r\n    [-34.0096, -51.0971],\r\n    [-43.5709,  14.1764],\r\n    [-17.3790,  57.2735],\r\n    [ 46.1217,   4.4776],\r\n    [ 17.8831,  68.3338],\r\n    [ -0.1228,  61.4203],\r\n    [ 46.7972,  27.2138],\r\n    [-35.2764, -19.0872],\r\n    [ 36.9366,  45.3593],\r\n    [-20.7411,  40.9940],\r\n    [ 16.2726, -29.3061]\r\n], device=device)\r\ntrain_y = torch.tensor([59.1276,  -53.7113,   -1.7330, -105.8712,   10.8977,  -16.1213,\r\n         -43.1551,   55.5215,   32.3309,   87.8219,    4.2356,   28.3534,\r\n         -60.4486,  115.4285,   68.5259,  -64.0631,  -12.9961,   34.0834,\r\n          61.4407,  -28.7934,  -31.1267,   18.5751,  -70.5619,  121.7277,\r\n          90.2278,   73.1477,   36.8967,   48.5388,  -68.2077,    1.3766], device=device)\r\n\r\nclass ExactGPModel(gpytorch.models.ExactGP):\r\n    def __init__(self, train_x, train_y):\r\n        likelihood = gpytorch.likelihoods.GaussianLikelihood()\r\n        super(ExactGPModel, self).__init__(train_x, train_y, likelihood)\r\n        self.mean_module = gpytorch.means.ConstantMean()\r\n        self.covar_module = gpytorch.kernels.ScaleKernel(gpytorch.kernels.MaternKernel())\r\n\r\n    def forward(self, x):\r\n        mean_x = self.mean_module(x)\r\n        covar_x = self.covar_module(x)\r\n        return gpytorch.distributions.MultivariateNormal(mean_x, covar_x)\r\n\r\ndef train(model, train_x, train_y, train_steps):\r\n    model.set_train_data(train_x, train_y, strict=False)\r\n    model.train()\r\n    optimizer = torch.optim.Adam(model.parameters(), lr=0.1)\r\n\r\n    mll = gpytorch.mlls.ExactMarginalLogLikelihood(model.likelihood, model)\r\n\r\n    for i in range(train_steps):\r\n        optimizer.zero_grad()\r\n        output = model(train_x)\r\n        loss = -mll(output, train_y)\r\n        loss.backward()\r\n        optimizer.step()\r\n    model.eval()\r\n\r\nmodel = ExactGPModel(train_x, train_y)\r\nmodel.to(device)\r\nmodel.likelihood.initialize(noise=1e-5)\r\nmodel.likelihood.noise_covar.raw_noise.requires_grad_(False)\r\ntrain(model, train_x, train_y, train_steps=100)\r\n```\r\n\r\n## Stack traces\r\n\r\nIf `device = \"cpu\"`\"\r\n\r\n```\r\n---------------------------------------------------------------------------\r\nRuntimeError                              Traceback (most recent call last)\r\n<ipython-input-5-dcd721edef0b> in <module>\r\n     73 model.likelihood.initialize(noise=1e-5)\r\n     74 model.likelihood.noise_covar.raw_noise.requires_grad_(False)\r\n---> 75 train(model, train_x, train_y, train_steps=100)\r\n\r\n<ipython-input-5-dcd721edef0b> in train(model, train_x, train_y, train_steps)\r\n     64         optimizer.zero_grad()\r\n     65         output = model(train_x)\r\n---> 66         loss = -mll(output, train_y)\r\n     67         loss.backward()\r\n     68         optimizer.step()\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/module.py in __call__(self, *inputs, **kwargs)\r\n     20 \r\n     21     def __call__(self, *inputs, **kwargs):\r\n---> 22         outputs = self.forward(*inputs, **kwargs)\r\n     23         if isinstance(outputs, list):\r\n     24             return [_validate_module_outputs(output) for output in outputs]\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/mlls/exact_marginal_log_likelihood.py in forward(self, output, target, *params)\r\n     26         # Get the log prob of the marginal distribution\r\n     27         output = self.likelihood(output, *params)\r\n---> 28         res = output.log_prob(target)\r\n     29 \r\n     30         # Add terms for SGPR / when inducing points are learned\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/distributions/multivariate_normal.py in log_prob(self, value)\r\n    127 \r\n    128         # Get log determininat and first part of quadratic form\r\n--> 129         inv_quad, logdet = covar.inv_quad_logdet(inv_quad_rhs=diff.unsqueeze(-1), logdet=True)\r\n    130 \r\n    131         res = -0.5 * sum([inv_quad, logdet, diff.size(-1) * math.log(2 * math.pi)])\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/lazy/lazy_tensor.py in inv_quad_logdet(self, inv_quad_rhs, logdet, reduce_inv_quad)\r\n    990             from .chol_lazy_tensor import CholLazyTensor\r\n    991 \r\n--> 992             cholesky = CholLazyTensor(self.cholesky())\r\n    993             return cholesky.inv_quad_logdet(inv_quad_rhs=inv_quad_rhs, logdet=logdet, reduce_inv_quad=reduce_inv_quad)\r\n    994 \r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/lazy/lazy_tensor.py in cholesky(self, upper)\r\n    716             (LazyTensor) Cholesky factor (lower triangular)\r\n    717         \"\"\"\r\n--> 718         res = self._cholesky()\r\n    719         if upper:\r\n    720             res = res.transpose(-1, -2)\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/utils/memoize.py in g(self, *args, **kwargs)\r\n     32         cache_name = name if name is not None else method\r\n     33         if not is_in_cache(self, cache_name):\r\n---> 34             add_to_cache(self, cache_name, method(self, *args, **kwargs))\r\n     35         return get_from_cache(self, cache_name)\r\n     36 \r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/lazy/lazy_tensor.py in _cholesky(self)\r\n    401             evaluated_mat.register_hook(_ensure_symmetric_grad)\r\n    402 \r\n--> 403         cholesky = psd_safe_cholesky(evaluated_mat.double()).to(self.dtype)\r\n    404         return NonLazyTensor(cholesky)\r\n    405 \r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/utils/cholesky.py in psd_safe_cholesky(A, upper, out, jitter)\r\n     44                 continue\r\n     45 \r\n---> 46         raise e\r\n     47 \r\n     48 \r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/utils/cholesky.py in psd_safe_cholesky(A, upper, out, jitter)\r\n     19     \"\"\"\r\n     20     try:\r\n---> 21         L = torch.cholesky(A, upper=upper, out=out)\r\n     22         # TODO: Remove once fixed in pytorch (#16780)\r\n     23         if A.dim() > 2 and A.is_cuda:\r\n\r\nRuntimeError: Lapack Error in potrf : the leading minor of order 1 is not positive definite at /pytorch/aten/src/TH/generic/THTensorLapack.cpp:658\r\n```\r\n\r\nIf `device = \"cuda\"`\r\n\r\n```\r\n---------------------------------------------------------------------------\r\nRuntimeError                              Traceback (most recent call last)\r\n<ipython-input-6-2b962e725013> in <module>\r\n     73 model.likelihood.initialize(noise=1e-5)\r\n     74 model.likelihood.noise_covar.raw_noise.requires_grad_(False)\r\n---> 75 train(model, train_x, train_y, train_steps=100)\r\n\r\n<ipython-input-6-2b962e725013> in train(model, train_x, train_y, train_steps)\r\n     64         optimizer.zero_grad()\r\n     65         output = model(train_x)\r\n---> 66         loss = -mll(output, train_y)\r\n     67         loss.backward()\r\n     68         optimizer.step()\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/module.py in __call__(self, *inputs, **kwargs)\r\n     20 \r\n     21     def __call__(self, *inputs, **kwargs):\r\n---> 22         outputs = self.forward(*inputs, **kwargs)\r\n     23         if isinstance(outputs, list):\r\n     24             return [_validate_module_outputs(output) for output in outputs]\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/mlls/exact_marginal_log_likelihood.py in forward(self, output, target, *params)\r\n     26         # Get the log prob of the marginal distribution\r\n     27         output = self.likelihood(output, *params)\r\n---> 28         res = output.log_prob(target)\r\n     29 \r\n     30         # Add terms for SGPR / when inducing points are learned\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/distributions/multivariate_normal.py in log_prob(self, value)\r\n    127 \r\n    128         # Get log determininat and first part of quadratic form\r\n--> 129         inv_quad, logdet = covar.inv_quad_logdet(inv_quad_rhs=diff.unsqueeze(-1), logdet=True)\r\n    130 \r\n    131         res = -0.5 * sum([inv_quad, logdet, diff.size(-1) * math.log(2 * math.pi)])\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/lazy/lazy_tensor.py in inv_quad_logdet(self, inv_quad_rhs, logdet, reduce_inv_quad)\r\n    990             from .chol_lazy_tensor import CholLazyTensor\r\n    991 \r\n--> 992             cholesky = CholLazyTensor(self.cholesky())\r\n    993             return cholesky.inv_quad_logdet(inv_quad_rhs=inv_quad_rhs, logdet=logdet, reduce_inv_quad=reduce_inv_quad)\r\n    994 \r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/lazy/lazy_tensor.py in cholesky(self, upper)\r\n    716             (LazyTensor) Cholesky factor (lower triangular)\r\n    717         \"\"\"\r\n--> 718         res = self._cholesky()\r\n    719         if upper:\r\n    720             res = res.transpose(-1, -2)\r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/utils/memoize.py in g(self, *args, **kwargs)\r\n     32         cache_name = name if name is not None else method\r\n     33         if not is_in_cache(self, cache_name):\r\n---> 34             add_to_cache(self, cache_name, method(self, *args, **kwargs))\r\n     35         return get_from_cache(self, cache_name)\r\n     36 \r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/lazy/lazy_tensor.py in _cholesky(self)\r\n    401             evaluated_mat.register_hook(_ensure_symmetric_grad)\r\n    402 \r\n--> 403         cholesky = psd_safe_cholesky(evaluated_mat.double()).to(self.dtype)\r\n    404         return NonLazyTensor(cholesky)\r\n    405 \r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/utils/cholesky.py in psd_safe_cholesky(A, upper, out, jitter)\r\n     44                 continue\r\n     45 \r\n---> 46         raise e\r\n     47 \r\n     48 \r\n\r\n~/.cache/pypoetry/virtualenvs/bayes-optim-py3.7/src/gpytorch/gpytorch/utils/cholesky.py in psd_safe_cholesky(A, upper, out, jitter)\r\n     19     \"\"\"\r\n     20     try:\r\n---> 21         L = torch.cholesky(A, upper=upper, out=out)\r\n     22         # TODO: Remove once fixed in pytorch (#16780)\r\n     23         if A.dim() > 2 and A.is_cuda:\r\n\r\nRuntimeError: MAGMA potrf : A(1,1) is 0, A cannot be factorized at /pytorch/aten/src/THC/generic/THCTensorMathMagma.cu:597\r\n```\r\n\r\n## Expected Behavior\r\n\r\nTraining is no less stable than it was at, e.g., commit 308a18094d31d5cd2fbb7d942212669141dd8cec.\r\n\r\n## System information\r\n\r\n**Please complete the following information:**\r\n- GPyTorch Version: commit 6a235fb6ec339e77a86a3cb20c715071c71ac9fc\r\n- PyTorch Version: 1.0.1.post2\r\n- OS: Ubuntu 16.04.5\r\n\r\n## Additional context\r\n\r\nRemoving the `model.likelihood` lines makes this work, so it only happens with small noise.",
+      "gold_files": [
+        "gpytorch/constraints/constraints.py",
+        "gpytorch/module.py"
+      ],
+      "source_sha256": "6df64f20280f52d57954ae2456f2c9e1d9f0d576111b3ddfad89187507ce0ba2"
+    },
+    {
+      "id": "docker/docker-py/651/647",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "docker/docker-py",
+      "base_commit": "c8c957c9831acaabc0cd5bb24eaa6e93a9a99e43",
+      "report": "inspect image name with double slash\n\nUsing inspect image API like:\n\n```\ndc.inspect_image('192.168.220.3//aaabbb')\n```\n\nIt will raise exception as following messages:\n\n```\nTraceback (most recent call last):\n  File \"dd.py\", line 5, in <module>\n    print dc.inspect_image('192.168.220.3//aaabbb')\n  File \"/home/vagrant/.local/share/virtualenvs/qnap/local/lib/python2.7/site-packages/docker/utils/decorators.py\", line 15, in wrapped\n    return f(self, resource_id, *args, **kwargs)\n  File \"/home/vagrant/.local/share/virtualenvs/qnap/local/lib/python2.7/site-packages/docker/client.py\", line 751, in inspect_image\n    self._get(self._url(\"/images/{0}/json\".format(image))),\n  File \"/home/vagrant/.local/share/virtualenvs/qnap/local/lib/python2.7/site-packages/docker/client.py\", line 106, in _get\n    return self.get(url, **self._set_request_timeout(kwargs))\n  File \"/home/vagrant/.local/share/virtualenvs/qnap/local/lib/python2.7/site-packages/requests/sessions.py\", line 477, in get\n    return self.request('GET', url, **kwargs)\n  File \"/home/vagrant/.local/share/virtualenvs/qnap/local/lib/python2.7/site-packages/requests/sessions.py\", line 465, in request\n    resp = self.send(prep, **send_kwargs)\n  File \"/home/vagrant/.local/share/virtualenvs/qnap/local/lib/python2.7/site-packages/requests/sessions.py\", line 594, in send\n    history = [resp for resp in gen] if allow_redirects else []\n  File \"/home/vagrant/.local/share/virtualenvs/qnap/local/lib/python2.7/site-packages/requests/sessions.py\", line 196, in resolve_redirects\n    **adapter_kwargs\n  File \"/home/vagrant/.local/share/virtualenvs/qnap/local/lib/python2.7/site-packages/requests/sessions.py\", line 567, in send\n    adapter = self.get_adapter(url=request.url)\n  File \"/home/vagrant/.local/share/virtualenvs/qnap/local/lib/python2.7/site-packages/requests/sessions.py\", line 641, in get_adapter\n    raise InvalidSchema(\"No connection adapters were found for '%s'\" % url)\nrequests.exceptions.InvalidSchema: No connection adapters were found for '/v1.18/images/192.168.220.3/aaabbb/json'\n```\n\nBut it works well when using docker cli `docker inspect 192.168.220.3//aaabbb`\n",
+      "gold_files": [
+        "docker/client.py"
+      ],
+      "source_sha256": "d576a322cdc7c1d254103fea95a3e458c6abe9b06e0af1e483f8d583d8cecb7f"
+    },
+    {
+      "id": "mopidy/mopidy/1525/1506",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "mopidy/mopidy",
+      "base_commit": "2fe9fbb9affe1304ac93f253e79989c2a1c90842",
+      "report": "ValueError from bad audio tags\n\naudio/tags.py:\n\n> def convert_taglist(taglist):\n> ...\n> date = datetime.date(\n>                     value.get_year(), value.get_month(), value.get_day())\n\nThis raises a ValueError that is not catched when audio track has badly set year. \nI suggest that if the year exceeds datetime.MAXYEAR then use datetime.MAXYEAR or 0 as the audio itself is probably not broken.\n",
+      "gold_files": [
+        "mopidy/audio/tags.py"
+      ],
+      "source_sha256": "f3bd952310801102d2a3d57e5bef617291493c93835566e0336a2cbcc9148c00"
+    },
+    {
+      "id": "pre-commit/pre-commit/427/425",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "pre-commit/pre-commit",
+      "base_commit": "4f73a743780299b2138bd01a2239b1ba11bc7efd",
+      "report": "setup.cfg prevent pre-commit to install\n\nFor some reason I have a setup.cfg file in the root directory of my repo for my app where the parameter **install_scripts** is set to **/usr/sbin**. This prevent pre-commit to set up and crash.\r\nHere is a repro in a fresh git repository containing only **setup.cfg** file and **.pre-commit-config.yaml** (for the [install guide](http://pre-commit.com/#install)\r\n\r\n<pre>\r\n$ mkdir repro; cd repro\r\n$ git init\r\nD\u00e9p\u00f4t Git vide initialis\u00e9 dans /home/wilfried/repro/.git/\r\n$ pre-commit clean\r\nCleaned /home/wilfried/.pre-commit.\r\n$ pre-commit install\r\npre-commit installed at /home/wilfried/repro/.git/hooks/pre-commit\r\n$ cat setup.cfg \r\n[install]\r\ninstall_scripts=/usr/sbin\r\n$ cat .pre-commit-config.yaml \r\n-   repo: git://github.com/pre-commit/pre-commit-hooks\r\n    sha: v0.4.2\r\n    hooks:\r\n    -   id: trailing-whitespace\r\n</pre>\r\n\r\nNow, with those two files setup, I try to run a simple pre-commit run which try to initiate the virtualenv.\r\n<pre>\r\n$ pre-commit run --all-files\r\n[INFO] Initializing environment for git://github.com/pre-commit/pre-commit-hooks.\r\n[INFO] Installing environment for git://github.com/pre-commit/pre-commit-hooks.\r\n[INFO] Once installed this environment will be reused.\r\n[INFO] This may take a few minutes...\r\nAn unexpected error has occurred: CalledProcessError: Command: ('/usr/bin/python', '-m', 'virtualenv', '/home/wilfried/.pre-commit/repoaXLSIv/py_env-default', '-p', '/usr/bin/python2.7')\r\nReturn code: 1\r\nExpected return code: 0\r\nOutput: \r\n    New python executable in /home/wilfried/.pre-commit/repoaXLSIv/py_env-default/bin/python2.7\r\n    Also creating executable in /home/wilfried/.pre-commit/repoaXLSIv/py_env-default/bin/python\r\n    Installing setuptools, pip, wheel...\r\n      Complete output from command /home/wilfried/.pre-...efault/bin/python2.7 - setuptools pip wheel:\r\n    ...Installing setuptools, pip, wheel...done.\r\n    Running virtualenv with interpreter /usr/bin/python2.7\r\n    \r\nErrors: \r\n    Traceback (most recent call last):\r\n      File \"/usr/local/lib/python2.7/dist-packages/virtualenv.py\", line 2327, in <module>\r\n        main()\r\n      File \"/usr/local/lib/python2.7/dist-packages/virtualenv.py\", line 711, in main\r\n        symlink=options.symlink)\r\n      File \"/usr/local/lib/python2.7/dist-packages/virtualenv.py\", line 944, in create_environment\r\n        download=download,\r\n      File \"/usr/local/lib/python2.7/dist-packages/virtualenv.py\", line 900, in install_wheel\r\n        call_subprocess(cmd, show_stdout=False, extra_env=env, stdin=SCRIPT)\r\n      File \"/usr/local/lib/python2.7/dist-packages/virtualenv.py\", line 792, in call_subprocess\r\n        logger.notify('\\\\n'.join(all_output) + '\\\\n----------------------------------------')\r\n      File \"/usr/local/lib/python2.7/dist-packages/virtualenv.py\", line 199, in notify\r\n        self.log(self.NOTIFY, msg, *args, **kw)\r\n      File \"/usr/local/lib/python2.7/dist-packages/virtualenv.py\", line 231, in log\r\n        consumer.write(rendered+'\\\\n')\r\n    UnicodeEncodeError: 'ascii' codec can't encode character u'\\\\xe9' in position 2254: ordinal not in range(128)\r\n    \r\n\r\nCheck the log at ~/.pre-commit/pre-commit.log\r\n</pre>\r\n\r\nYou'll find the content on pre-commit.log on [pastebin](http://pastebin.com/Ls61EQDj).\r\n\r\nNow the if I comment out the install_scripts parameter, everything works fine\r\n\r\n<pre>\r\n$ cat setup.cfg \r\n[install]\r\n#install_scripts=/usr/sbin\r\n$ pre-commit clean\r\nCleaned /home/wilfried/.pre-commit.\r\n$ pre-commit run --all-files\r\n[INFO] Initializing environment for git://github.com/pre-commit/pre-commit-hooks.\r\n[INFO] Installing environment for git://github.com/pre-commit/pre-commit-hooks.\r\n[INFO] Once installed this environment will be reused.\r\n[INFO] This may take a few minutes...\r\nTrim Trailing Whitespace.............................(no files to check)Skipped\r\n</pre>\r\n\r\nI'm running on a linux mint 18, with python 2.7.12 and pre-commit 0.9.2\r\n<pre>\r\n$ python --version\r\nPython 2.7.12\r\n$ pre-commit --version\r\npre-commit 0.9.2\r\n</pre>\r\n\r\nLet my know if you need anything else.",
+      "gold_files": [
+        "pre_commit/languages/python.py"
+      ],
+      "source_sha256": "4eea966e1695724075b77f404c501e2ceee231ff7c4ad293433c858b3cadd783"
+    },
+    {
+      "id": "pybuilder/pybuilder/355/354",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "pybuilder/pybuilder",
+      "base_commit": "c6f96894c90d1a1d43fc08c32d94b6e190012d43",
+      "report": "@dependents does not inject dependencies from plugin if task is already defined earlier\n\n``` python\n@task(\"compile_docs\", \"Generates HTML documentation tree with pdoc\")\n@depends(\"compile_sources\")\n@dependents(\"package\")\ndef pdoc_compile_docs(project, logger):\n    pass\n```\n\ndoes not inject `compile_docs` as dependency of `package`\n",
+      "gold_files": [
+        "src/main/python/pybuilder/execution.py",
+        "src/main/python/pybuilder/reactor.py"
+      ],
+      "source_sha256": "6d3428fefe8a869fb48f321a67fe5bc19cae5a0cfeb2f23b28296a9c7bc4e786"
+    },
+    {
+      "id": "pydata/xarray/257/254",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "pydata/xarray",
+      "base_commit": "b4361b45b41365974316cba20fd39b6f73954fca",
+      "report": "order matters when doing comparisons against scalar xray objects\n\nWorking on some bounding box extraction code, I computed a bounding box by taking mins and maxes of the coordinates from an xray object resulting in a dictionary of scalar xray objects. When comparing an xray DataArray against this scalar xray object, the order seems to matter. This results in problems down the road that wouldn't happen if I just had a scalar value instead of a scalar xray object.\n\n```\n>>> bbox\n{'longitude': (<xray.DataArray 'longitude' ()>\narray(-102.8782), <xray.DataArray 'longitude' ()>\narray(-94.6244))}\n>>> a = bbox['longitude'][0] <= mod['longitude']\n>>> b = mod['longitude'] <= bbox['longitude'][1]\n>>> c = mod['longitude'] >= bbox['longitude'][0]\n>>> a\n<xray.DataArray 'longitude' (longitude: 7001)>\narray([False, False, False, ...,  True,  True,  True], dtype=bool)\nCoordinates:\n  * longitude  (longitude) bool False False False False False False False False False ...\n>>> b\n<xray.DataArray (longitude: 7001)>\narray([ True,  True,  True, ..., False, False, False], dtype=bool)\nCoordinates:\n  * longitude  (longitude) float32 -129.995 -129.985 -129.975 -129.965 -129.955 ...\n```\n\nSee that the \"a\" object has a name \"longitude\" while the \"b\" object does not. Therefore...\n\n```\n>>> a & b\nTraceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n  File \"/nas/home/broot/centos6/lib/python2.7/site-packages/xray/core/dataarray.py\", line 850, in func\n    ds = self.coords.merge(other_coords)\n  File \"/nas/home/broot/centos6/lib/python2.7/site-packages/xray/core/coordinates.py\", line 122, in merge\n    conflicts = self._merge_validate(other)\n  File \"/nas/home/broot/centos6/lib/python2.7/site-packages/xray/core/coordinates.py\", line 80, in _merge_validate\n    raise ValueError('index %r not aligned' % k)\nValueError: index 'longitude' not aligned\n```\n\nBut, if I use the \"c\" object instead which was created flipping the comparison around:\n\n```\n>>> c * b\n<xray.DataArray (longitude: 7001)>\narray([False, False, False, ..., False, False, False], dtype=bool)\nCoordinates:\n  * longitude  (longitude) float32 -129.995 -129.985 -129.975 -129.965 -129.955 ...\n>>>\n```\n\neverything works as expected. I have a vague idea of why this is happening, but I am not exactly sure how one should go about dealing with this. It is a similar problem elsewhere with subclassed numpy arrays. For now, I am going to have to go with the rule of keeping the xray dataarray object first, but that really isn't going to work in other places where I may not know that I am passing xray objects.\n",
+      "gold_files": [
+        "xray/core/dataarray.py"
+      ],
+      "source_sha256": "8781361239b48a9bb227606ade65455cdd2b48d89e063c153005631e8e4686f9"
+    },
+    {
+      "id": "sqlfluff/sqlfluff/228/212",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "sqlfluff/sqlfluff",
+      "base_commit": "ce32d18968a84a585fb302f6887f2f324950cf82",
+      "report": "Wrong line number in indentation warning\n\nIn the case below, the line number should be 8, not 7. This is pretty confusing because the previous line is a different CTE. (If the query only has one CTE, the warning is for the opening `WITH` line, but I wrote the example this way because it better illustrates the \"confusion\" factor.)\r\n \r\nInput:\r\n```\r\nWITH\r\ncte1 AS (\r\n    SELECT\r\n        bucket_id\r\n    FROM\r\n        `t`\r\n),\r\ncte2 AS (\r\nSELECT\r\n    bucket_id\r\nFROM\r\n    `t`\r\n)\r\n\r\nSELECT 1\r\n```\r\n\r\nOutput:\r\n```\r\n$ sqlfluff lint --exclude-rules L001 --dialect bigquery test.sql\r\n== [test.sql] FAIL\r\nL:   9 | P:   1 | L003 | Indent expected and not found compared to line #7\r\nL:  11 | P:   1 | L003 | Indent expected and not found compared to line #7\r\n```",
+      "gold_files": [
+        "src/sqlfluff/errors.py",
+        "src/sqlfluff/rules/std.py"
+      ],
+      "source_sha256": "e6c9d1b3249365792f388e51349d9140a9d7099851693902b96b23074cc3dc72"
+    },
+    {
+      "id": "sublimelinter/sublimelinter/1658/1634",
+      "dataset": "JetBrains-Research/lca-bug-localization",
+      "config": "py",
+      "revision": "f2bb26a1c3320ccc1d7b02d2630077ff327a80f6",
+      "split": "train",
+      "repo": "sublimelinter/sublimelinter",
+      "base_commit": "23a8604d751e0cf913637178fbd89154ef00c5d5",
+      "report": "ValueError: path is on mount 'C:', start on mount 'E:'\n\n## Reproduce\r\n\r\nProbably only happens on Windows due to having a problem when calculating relative path between `C:` and `E:`.\r\n\r\nSteps:\r\n- Enable SL's debug mode.\r\n- Open a ST project which is on `E:`.\r\n- Open a file on `C:`.\r\n- The opened file from `C:` cannot be linted.\r\n\r\n```\r\nSublimeLinter: #1 __init__.py:1273    ERROR: Unhandled exception:\r\nTraceback (most recent call last):\r\n  File \"C:\\\\Users\\\\Clover\\\\AppData\\\\Roaming\\\\Sublime Text 3\\\\Installed Packages\\\\SublimeLinter.sublime-package\\\\lint/backend.py\", line 155, in execute_lint_task\r\n    errors = linter.lint(code, view_has_changed)\r\n  File \"C:\\\\Users\\\\Clover\\\\AppData\\\\Roaming\\\\Sublime Text 3\\\\Installed Packages\\\\SublimeLinter.sublime-package\\\\lint/linter.py\", line 1085, in lint\r\n    output = self.run(cmd, code)\r\n  File \"C:\\\\Users\\\\Clover\\\\AppData\\\\Roaming\\\\Sublime Text 3\\\\Installed Packages\\\\SublimeLinter.sublime-package\\\\lint/linter.py\", line 1469, in run\r\n    return self.communicate(cmd, code)\r\n  File \"C:\\\\Users\\\\Clover\\\\AppData\\\\Roaming\\\\Sublime Text 3\\\\Installed Packages\\\\SublimeLinter.sublime-package\\\\lint/linter.py\", line 1480, in communicate\r\n    return self._communicate(cmd, code)\r\n  File \"C:\\\\Users\\\\Clover\\\\AppData\\\\Roaming\\\\Sublime Text 3\\\\Installed Packages\\\\SublimeLinter.sublime-package\\\\lint/linter.py\", line 1576, in _communicate\r\n    'Running ...', cmd, uses_stdin, cwd, view, env=None))\r\n  File \"C:\\\\Users\\\\Clover\\\\AppData\\\\Roaming\\\\Sublime Text 3\\\\Installed Packages\\\\SublimeLinter.sublime-package\\\\lint/linter.py\", line 1668, in make_nice_log_message\r\n    rel_filename = os.path.relpath(filename, cwd)\r\n  File \"./python3.3/ntpath.py\", line 564, in relpath\r\nValueError: path is on mount 'C:', start on mount 'E:'\r\nSublimeLinter: sublime_linter.py:482  Linting 'test.cpp' took 0.05s\r\n```\r\n\r\n## Related?\r\n\r\nhttps://github.com/SublimeLinter/SublimeLinter/issues/1179\r\nhttps://github.com/SublimeLinter/SublimeLinter/issues/721\r\nhttps://github.com/SublimeLinter/SublimeLinter-gcc/pull/17#issuecomment-514397950",
+      "gold_files": [
+        "lint/linter.py"
+      ],
+      "source_sha256": "c540c68865c6286f70d9deb9e8858938112937917de63fe6370e989fbc1c237a"
+    },
+    {
+      "id": "marshmallow-code__marshmallow-1343",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "marshmallow-code/marshmallow",
+      "base_commit": "2be2d83a1a9a6d3d9b85804f3ab545cecc409bb0",
+      "report": "[version 2.20.0] TypeError: 'NoneType' object is not subscriptable\nAfter update from version 2.19.5 to 2.20.0 I got error for code like:\r\n\r\n```python\r\nfrom marshmallow import Schema, fields, validates\r\n\r\n\r\nclass Bar(Schema):\r\n    value = fields.String()\r\n\r\n    @validates('value')  # <- issue here\r\n    def validate_value(self, value):\r\n        pass\r\n\r\n\r\nclass Foo(Schema):\r\n    bar = fields.Nested(Bar)\r\n\r\n\r\nsch = Foo()\r\n\r\nsch.validate({\r\n    'bar': 'invalid',\r\n})\r\n```\r\n\r\n```\r\nTraceback (most recent call last):\r\n  File \"/_/bug_mschema.py\", line 19, in <module>\r\n    'bar': 'invalid',\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/schema.py\", line 628, in validate\r\n    _, errors = self._do_load(data, many, partial=partial, postprocess=False)\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/schema.py\", line 670, in _do_load\r\n    index_errors=self.opts.index_errors,\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/marshalling.py\", line 292, in deserialize\r\n    index=(index if index_errors else None)\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/marshalling.py\", line 65, in call_and_store\r\n    value = getter_func(data)\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/marshalling.py\", line 285, in <lambda>\r\n    data\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/fields.py\", line 265, in deserialize\r\n    output = self._deserialize(value, attr, data)\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/fields.py\", line 465, in _deserialize\r\n    data, errors = self.schema.load(value)\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/schema.py\", line 588, in load\r\n    result, errors = self._do_load(data, many, partial=partial, postprocess=True)\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/schema.py\", line 674, in _do_load\r\n    self._invoke_field_validators(unmarshal, data=result, many=many)\r\n  File \"/_/env/lib/python3.7/site-packages/marshmallow/schema.py\", line 894, in _invoke_field_validators\r\n    value = data[field_obj.attribute or field_name]\r\nTypeError: 'NoneType' object is not subscriptable\r\n```\n",
+      "gold_files": [
+        "src/marshmallow/schema.py"
+      ],
+      "source_sha256": "90dc6f0fe122657b3f5a930c2f722704d93befaec91621d48869ad9e332555bd"
+    },
+    {
+      "id": "pvlib__pvlib-python-1072",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "pvlib/pvlib-python",
+      "base_commit": "04a523fafbd61bc2e49420963b84ed8e2bd1b3cf",
+      "report": "temperature.fuentes errors when given tz-aware inputs on pandas>=1.0.0\n**Describe the bug**\r\nWhen the weather timeseries inputs to `temperature.fuentes` have tz-aware index, an internal call to `np.diff(index)` returns an array of `Timedelta` objects instead of an array of nanosecond ints, throwing an error immediately after.  The error only happens when using pandas>=1.0.0; using 0.25.3 runs successfully, but emits the warning:\r\n\r\n```\r\n  /home/kevin/anaconda3/envs/pvlib-dev/lib/python3.7/site-packages/numpy/lib/function_base.py:1243: FutureWarning: Converting timezone-aware DatetimeArray to timezone-naive ndarray with 'datetime64[ns]' dtype. In the future, this will return an ndarray with 'object' dtype where each element is a 'pandas.Timestamp' with the correct 'tz'.\r\n  \tTo accept the future behavior, pass 'dtype=object'.\r\n  \tTo keep the old behavior, pass 'dtype=\"datetime64[ns]\"'.\r\n    a = asanyarray(a)\r\n```\r\n\r\n**To Reproduce**\r\n```python\r\nIn [1]: import pvlib\r\n   ...: import pandas as pd\r\n   ...: \r\n   ...: index_naive = pd.date_range('2019-01-01', freq='h', periods=3)\r\n   ...: \r\n   ...: kwargs = {\r\n   ...:     'poa_global': pd.Series(1000, index_naive),\r\n   ...:     'temp_air': pd.Series(20, index_naive),\r\n   ...:     'wind_speed': pd.Series(1, index_naive),\r\n   ...:     'noct_installed': 45\r\n   ...: }\r\n   ...: \r\n\r\nIn [2]: print(pvlib.temperature.fuentes(**kwargs))\r\n2019-01-01 00:00:00    47.85\r\n2019-01-01 01:00:00    50.85\r\n2019-01-01 02:00:00    50.85\r\nFreq: H, Name: tmod, dtype: float64\r\n\r\nIn [3]: kwargs['poa_global'].index = index_naive.tz_localize('UTC')\r\n   ...: print(pvlib.temperature.fuentes(**kwargs))\r\n   ...: \r\nTraceback (most recent call last):\r\n\r\n  File \"<ipython-input-3-ff99badadc91>\", line 2, in <module>\r\n    print(pvlib.temperature.fuentes(**kwargs))\r\n\r\n  File \"/home/kevin/anaconda3/lib/python3.7/site-packages/pvlib/temperature.py\", line 602, in fuentes\r\n    timedelta_hours = np.diff(poa_global.index).astype(float) / 1e9 / 60 / 60\r\n\r\nTypeError: float() argument must be a string or a number, not 'Timedelta'\r\n```\r\n\r\n**Expected behavior**\r\n`temperature.fuentes` should work with both tz-naive and tz-aware inputs.\r\n\r\n\r\n**Versions:**\r\n - ``pvlib.__version__``: 0.8.0\r\n - ``pandas.__version__``: 1.0.0+\r\n - python: 3.7.4 (default, Aug 13 2019, 20:35:49) \\n[GCC 7.3.0]\r\n\r\n\n",
+      "gold_files": [
+        "pvlib/temperature.py"
+      ],
+      "source_sha256": "7640940663d53c7e87b5c6c9f193c14b30e67fd02357f05428773d95e9d6bb36"
+    },
+    {
+      "id": "pvlib__pvlib-python-1707",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "pvlib/pvlib-python",
+      "base_commit": "40e9e978c170bdde4eeee1547729417665dbc34c",
+      "report": "regression: iam.physical returns nan for aoi > 90\u00b0 when n = 1\n**Describe the bug**\r\nFor pvlib==0.9.5, when n = 1 (no reflection) and aoi > 90\u00b0, we get nan as result.\r\n\r\n**To Reproduce**\r\n```python\r\nimport pvlib\r\npvlib.iam.physical(aoi=100, n=1)\r\n```\r\nreturns `nan`.\r\n\r\n**Expected behavior**\r\nThe result should be `0`, as it was for pvlib <= 0.9.4.\r\n\r\n\r\n**Versions:**\r\n - ``pvlib.__version__``: '0.9.5'\r\n - ``pandas.__version__``:  '1.5.3'\r\n - python: 3.10.4\r\n\n",
+      "gold_files": [
+        "pvlib/iam.py"
+      ],
+      "source_sha256": "3afa7253bd24e01d78828ba32aca70971866d36626041ba03911ecebea931e0e"
+    },
+    {
+      "id": "pydicom__pydicom-1139",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "pydicom/pydicom",
+      "base_commit": "b9fb05c177b685bf683f7f57b2d57374eb7d882d",
+      "report": "Make PersonName3 iterable\n```python\r\nfrom pydicom import Dataset\r\n\r\nds = Dataset()\r\nds.PatientName = 'SomeName'\r\n\r\n'S' in ds.PatientName\r\n```\r\n```\r\nTraceback (most recent call last):\r\n  File \"<stdin>\", line 1, in <module>\r\nTypeError: argument of type 'PersonName3' is not iterable\r\n```\r\n\r\nI'm not really sure if this is intentional or if PN elements should support `str` methods. And yes I know I can `str(ds.PatientName)` but it's a bit silly, especially when I keep having to write exceptions to my element iterators just for PN elements.\n",
+      "gold_files": [
+        "pydicom/valuerep.py"
+      ],
+      "source_sha256": "130a629fe52be08635b292a171e1d7da3c0ee5d65533e5c5bdd9bc72cca61a04"
+    },
+    {
+      "id": "pydicom__pydicom-901",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "pydicom/pydicom",
+      "base_commit": "3746878d8edf1cbda6fbcf35eec69f9ba79301ca",
+      "report": "pydicom should not define handler, formatter and log level.\nThe `config` module (imported when pydicom is imported) defines a handler and set the log level for the pydicom logger. This should not be the case IMO. It should be the responsibility of the client code of pydicom to configure the logging module to its convenience. Otherwise one end up having multiple logs record as soon as pydicom is imported:\r\n\r\nExample:\r\n```\r\nCould not import pillow\r\n2018-03-25 15:27:29,744 :: DEBUG :: pydicom \r\n  Could not import pillow\r\nCould not import jpeg_ls\r\n2018-03-25 15:27:29,745 :: DEBUG :: pydicom \r\n  Could not import jpeg_ls\r\nCould not import gdcm\r\n2018-03-25 15:27:29,745 :: DEBUG :: pydicom \r\n  Could not import gdcm\r\n``` \r\nOr am I missing something?\n",
+      "gold_files": [
+        "pydicom/config.py"
+      ],
+      "source_sha256": "f40ca0b17fa5f53d080f3430547dbfcfeb513708452f6c5560330e1573cfb07b"
+    },
+    {
+      "id": "pylint-dev__astroid-1196",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "pylint-dev/astroid",
+      "base_commit": "39c2a9805970ca57093d32bbaf0e6a63e05041d8",
+      "report": "getitem does not infer the actual unpacked value\nWhen trying to call `Dict.getitem()` on a context where we have a dict unpacking of anything beside a real dict, astroid currently raises an `AttributeError: 'getitem'`, which has 2 problems:\r\n\r\n- The object might be a reference against something constant, this pattern is usually seen when we have different sets of dicts that extend each other, and all of their values are inferrable. \r\n- We can have something that is uninferable, but in that case instead of an `AttributeError` I think it makes sense to raise the usual `AstroidIndexError` which is supposed to be already handled by the downstream.\r\n\r\n\r\nHere is a short reproducer;\r\n\r\n```py\r\nfrom astroid import parse\r\n\r\n\r\nsource = \"\"\"\r\nX = {\r\n    'A': 'B'\r\n}\r\n\r\nY = {\r\n    **X\r\n}\r\n\r\nKEY = 'A'\r\n\"\"\"\r\n\r\ntree = parse(source)\r\n\r\nfirst_dict = tree.body[0].value\r\nsecond_dict = tree.body[1].value\r\nkey = tree.body[2].value\r\n\r\nprint(f'{first_dict.getitem(key).value = }')\r\nprint(f'{second_dict.getitem(key).value = }')\r\n\r\n\r\n```\r\n\r\nThe current output;\r\n\r\n```\r\n $ python t1.py                                                                                                 3ms\r\nfirst_dict.getitem(key).value = 'B'\r\nTraceback (most recent call last):\r\n  File \"/home/isidentical/projects/astroid/t1.py\", line 23, in <module>\r\n    print(f'{second_dict.getitem(key).value = }')\r\n  File \"/home/isidentical/projects/astroid/astroid/nodes/node_classes.py\", line 2254, in getitem\r\n    return value.getitem(index, context)\r\nAttributeError: 'Name' object has no attribute 'getitem'\r\n```\r\n\r\nExpeceted output;\r\n```\r\n $ python t1.py                                                                                                 4ms\r\nfirst_dict.getitem(key).value = 'B'\r\nsecond_dict.getitem(key).value = 'B'\r\n\r\n```\r\n\n",
+      "gold_files": [
+        "astroid/nodes/node_classes.py"
+      ],
+      "source_sha256": "bf1fce594d20fb25cfde65b11222d233a2517b35a4f0e2aeca7766387a6ea505"
+    },
+    {
+      "id": "pylint-dev__astroid-1978",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "pylint-dev/astroid",
+      "base_commit": "0c9ab0fe56703fa83c73e514a1020d398d23fa7f",
+      "report": "Deprecation warnings from numpy\n### Steps to reproduce\r\n\r\n1. Run pylint over the following test case:\r\n\r\n```\r\n\"\"\"Test case\"\"\"\r\n\r\nimport numpy as np\r\nvalue = np.random.seed(1234)\r\n```\r\n\r\n### Current behavior\r\n```\r\n/home/bje/source/nemo/myenv/lib/python3.10/site-packages/astroid/raw_building.py:470: FutureWarning: In the future `np.long` will be defined as the corresponding NumPy scalar.  (This may have returned Python scalars in past versions.\r\n  getattr(sys.modules[modname], name)\r\n/home/bje/source/nemo/myenv/lib/python3.10/site-packages/astroid/raw_building.py:470: FutureWarning: In the future `np.long` will be defined as the corresponding NumPy scalar.  (This may have returned Python scalars in past versions.\r\n  getattr(sys.modules[modname], name)\r\n```\r\n\r\n### Expected behavior\r\nThere should be no future warnings.\r\n\r\n### python -c \"from astroid import __pkginfo__; print(__pkginfo__.version)\" output\r\n2.12.13\n",
+      "gold_files": [
+        "astroid/raw_building.py"
+      ],
+      "source_sha256": "c626fbf0f3b37ed8a07156843c549a48960e42f3cea2223dc9d66ddd60cacb94"
+    },
+    {
+      "id": "pyvista__pyvista-4315",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "pyvista/pyvista",
+      "base_commit": "db6ee8dd4a747b8864caae36c5d05883976a3ae5",
+      "report": "Rectilinear grid does not allow Sequences as inputs\n### Describe the bug, what's wrong, and what you expected.\r\n\r\nRectilinear grid gives an error when `Sequence`s are passed in, but `ndarray` are ok.\r\n\r\n### Steps to reproduce the bug.\r\n\r\nThis doesn't work\r\n```python\r\nimport pyvista as pv\r\npv.RectilinearGrid([0, 1], [0, 1], [0, 1])\r\n```\r\n\r\nThis works\r\n```py\r\nimport pyvista as pv\r\nimport numpy as np\r\npv.RectilinearGrid(np.ndarray([0, 1]), np.ndarray([0, 1]), np.ndarray([0, 1]))\r\n```\r\n### System Information\r\n\r\n```shell\r\n--------------------------------------------------------------------------------\r\n  Date: Wed Apr 19 20:15:10 2023 UTC\r\n\r\n                OS : Linux\r\n            CPU(s) : 2\r\n           Machine : x86_64\r\n      Architecture : 64bit\r\n       Environment : IPython\r\n        GPU Vendor : Mesa/X.org\r\n      GPU Renderer : llvmpipe (LLVM 11.0.1, 256 bits)\r\n       GPU Version : 4.5 (Core Profile) Mesa 20.3.5\r\n\r\n  Python 3.11.2 (main, Mar 23 2023, 17:12:29) [GCC 10.2.1 20210110]\r\n\r\n           pyvista : 0.38.5\r\n               vtk : 9.2.6\r\n             numpy : 1.24.2\r\n           imageio : 2.27.0\r\n            scooby : 0.7.1\r\n             pooch : v1.7.0\r\n        matplotlib : 3.7.1\r\n           IPython : 8.12.0\r\n--------------------------------------------------------------------------------\r\n```\r\n\r\n\r\n### Screenshots\r\n\r\n_No response_\n",
+      "gold_files": [
+        "pyvista/core/grid.py"
+      ],
+      "source_sha256": "9c716ef3c1bff0854fe47d70f9051c715eb8391683478cdad05f57dd1c78a718"
+    },
+    {
+      "id": "sqlfluff__sqlfluff-1763",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "sqlfluff/sqlfluff",
+      "base_commit": "a10057635e5b2559293a676486f0b730981f037a",
+      "report": "dbt postgres fix command errors with UnicodeEncodeError and also wipes the .sql file\n_If this is a parsing or linting issue, please include a minimal SQL example which reproduces the issue, along with the `sqlfluff parse` output, `sqlfluff lint` output and `sqlfluff fix` output when relevant._\r\n\r\n## Expected Behaviour\r\nViolation failure notice at a minimum, without wiping the file. Would like a way to ignore the known error at a minimum as --noqa is not getting past this. Actually would expect --noqa to totally ignore this.\r\n\r\n## Observed Behaviour\r\nReported error: `UnicodeEncodeError: 'charmap' codec can't encode character '\\u2192' in position 120: character maps to <undefined>`\r\n\r\n## Steps to Reproduce\r\nSQL file:\r\n```sql\r\nSELECT\r\n    reacted_table_name_right.descendant_id AS category_id,\r\n    string_agg(redacted_table_name_left.name, ' \u2192 ' ORDER BY reacted_table_name_right.generations DESC) AS breadcrumbs -- noqa\r\nFROM {{ ref2('redacted_schema_name', 'redacted_table_name_left') }} AS redacted_table_name_left\r\nINNER JOIN {{ ref2('redacted_schema_name', 'reacted_table_name_right') }} AS reacted_table_name_right\r\n    ON redacted_table_name_left.id = order_issue_category_hierarchies.ancestor_id\r\nGROUP BY reacted_table_name_right.descendant_id\r\n```\r\nRunning `sqlfluff fix --ignore templating,parsing,lexing -vvvv` and accepting proposed fixes for linting violations.\r\n\r\n## Dialect\r\n`postgres`, with `dbt` templater\r\n\r\n## Version\r\n`python 3.7.12`\r\n`sqlfluff 0.7.0`\r\n`sqlfluff-templater-dbt 0.7.0`\r\n\r\n## Configuration\r\nI've tried a few, here's one:\r\n```\r\n[sqlfluff]\r\nverbose = 2\r\ndialect = postgres\r\ntemplater = dbt\r\nexclude_rules = None\r\noutput_line_length = 80\r\nrunaway_limit = 10\r\nignore_templated_areas = True\r\nprocesses = 3\r\n# Comma separated list of file extensions to lint.\r\n\r\n# NB: This config will only apply in the root folder.\r\nsql_file_exts = .sql\r\n\r\n[sqlfluff:indentation]\r\nindented_joins = False\r\nindented_using_on = True\r\ntemplate_blocks_indent = True\r\n\r\n[sqlfluff:templater]\r\nunwrap_wrapped_queries = True\r\n\r\n[sqlfluff:templater:jinja]\r\napply_dbt_builtins = True\r\n\r\n[sqlfluff:templater:jinja:macros]\r\n# Macros provided as builtins for dbt projects\r\ndbt_ref = {% macro ref(model_ref) %}{{model_ref}}{% endmacro %}\r\ndbt_source = {% macro source(source_name, table) %}{{source_name}}_{{table}}{% endmacro %}\r\ndbt_config = {% macro config() %}{% for k in kwargs %}{% endfor %}{% endmacro %}\r\ndbt_var = {% macro var(variable, default='') %}item{% endmacro %}\r\ndbt_is_incremental = {% macro is_incremental() %}True{% endmacro %}\r\n\r\n# Common config across rules\r\n[sqlfluff:rules]\r\ntab_space_size = 4\r\nindent_unit = space\r\nsingle_table_references = consistent\r\nunquoted_identifiers_policy = all\r\n\r\n# L001 - Remove trailing whitespace (fix)\r\n# L002 - Single section of whitespace should not contain both tabs and spaces (fix)\r\n# L003 - Keep consistent indentation (fix)\r\n# L004 - We use 4 spaces for indentation just for completeness (fix)\r\n# L005 - Remove space before commas (fix)\r\n# L006 - Operators (+, -, *, /) will be wrapped by a single space each side (fix)\r\n\r\n# L007 - Operators should not be at the end of a line\r\n[sqlfluff:rules:L007]  # Keywords\r\noperator_new_lines = after\r\n\r\n# L008 - Always use a single whitespace after a comma (fix)\r\n# L009 - Files will always end with a trailing newline\r\n\r\n# L010 - All keywords will use full upper case (fix)\r\n[sqlfluff:rules:L010]  # Keywords\r\ncapitalisation_policy = upper\r\n\r\n# L011 - Always explicitly alias tables (fix)\r\n[sqlfluff:rules:L011]  # Aliasing\r\naliasing = explicit\r\n\r\n# L012 - Do not have to explicitly alias all columns\r\n[sqlfluff:rules:L012]  # Aliasing\r\naliasing = explicit\r\n\r\n# L013 - Always explicitly alias a column with an expression in it (fix)\r\n[sqlfluff:rules:L013]  # Aliasing\r\nallow_scalar = False\r\n\r\n# L014 - Always user full lower case for 'quoted identifiers' -> column refs. without an alias (fix)\r\n[sqlfluff:rules:L014]  # Unquoted identifiers\r\nextended_capitalisation_policy = lower\r\n\r\n# L015 - Always remove parenthesis when using DISTINCT to be clear that DISTINCT applies to all columns (fix)\r\n\r\n# L016 - Lines should be 120 characters of less. Comment lines should not be ignored (fix)\r\n[sqlfluff:rules:L016]\r\nignore_comment_lines = False\r\nmax_line_length = 120\r\n\r\n# L017 - There should not be whitespace between function name and brackets (fix)\r\n# L018 - Always align closing bracket of WITH to the WITH keyword (fix)\r\n\r\n# L019 - Always use trailing commas / commas at the end of the line (fix)\r\n[sqlfluff:rules:L019]\r\ncomma_style = trailing\r\n\r\n# L020 - Table aliases will always be unique per statement\r\n# L021 - Remove any use of ambiguous DISTINCT and GROUP BY combinations. Lean on removing the GROUP BY.\r\n# L022 - Add blank lines after common table expressions (CTE) / WITH.\r\n# L023 - Always add a single whitespace after AS in a WITH clause (fix)\r\n\r\n[sqlfluff:rules:L026]\r\nforce_enable = False\r\n\r\n# L027 - Always add references if more than one referenced table or view is used\r\n\r\n[sqlfluff:rules:L028]\r\nforce_enable = False\r\n\r\n[sqlfluff:rules:L029]  # Keyword identifiers\r\nunquoted_identifiers_policy = aliases\r\n\r\n[sqlfluff:rules:L030]  # Function names\r\ncapitalisation_policy = upper\r\n\r\n# L032 - We prefer use of join keys rather than USING\r\n# L034 - We prefer ordering of columns in select statements as (fix):\r\n# 1. wildcards\r\n# 2. single identifiers\r\n# 3. calculations and aggregates\r\n\r\n# L035 - Omit 'else NULL'; it is redundant (fix)\r\n# L036 - Move select targets / identifiers onto new lines each (fix)\r\n# L037 - When using ORDER BY, make the direction explicit (fix)\r\n\r\n# L038 - Never use trailing commas at the end of the SELECT clause\r\n[sqlfluff:rules:L038]\r\nselect_clause_trailing_comma = forbid\r\n\r\n# L039 - Remove unnecessary whitespace (fix)\r\n\r\n[sqlfluff:rules:L040]  # Null & Boolean Literals\r\ncapitalisation_policy = upper\r\n\r\n# L042 - Join clauses should not contain subqueries. Use common tables expressions (CTE) instead.\r\n[sqlfluff:rules:L042]\r\n# By default, allow subqueries in from clauses, but not join clauses.\r\nforbid_subquery_in = join\r\n\r\n# L043 - Reduce CASE WHEN conditions to COALESCE (fix)\r\n# L044 - Prefer a known number of columns along the path to the source data\r\n# L045 - Remove unused common tables expressions (CTE) / WITH statements (fix)\r\n# L046 - Jinja tags should have a single whitespace on both sides\r\n\r\n# L047 - Use COUNT(*) instead of COUNT(0) or COUNT(1) alternatives (fix)\r\n[sqlfluff:rules:L047]  # Consistent syntax to count all rows\r\nprefer_count_1 = False\r\nprefer_count_0 = False\r\n\r\n# L048 - Quoted literals should be surrounded by a single whitespace (fix)\r\n# L049 - Always use IS or IS NOT for comparisons with NULL (fix)\r\n```\r\n\n",
+      "gold_files": [
+        "src/sqlfluff/core/linter/linted_file.py"
+      ],
+      "source_sha256": "2388fc9162b09849034202abba7fd1eba9d0b9070a9f389e47a77cb0224af085"
+    },
+    {
+      "id": "sqlfluff__sqlfluff-2419",
+      "dataset": "princeton-nlp/SWE-bench_Lite",
+      "config": "default",
+      "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+      "split": "dev",
+      "repo": "sqlfluff/sqlfluff",
+      "base_commit": "f1dba0e1dd764ae72d67c3d5e1471cf14d3db030",
+      "report": "Rule L060 could give a specific error message\nAt the moment rule L060 flags something like this:\r\n\r\n```\r\nL:  21 | P:   9 | L060 | Use 'COALESCE' instead of 'IFNULL' or 'NVL'.\r\n```\r\n\r\nSince we likely know the wrong word, it might be nice to actually flag that instead of both `IFNULL` and `NVL` - like most of the other rules do.\r\n\r\nThat is it should flag this:\r\n\r\n```\r\nL:  21 | P:   9 | L060 | Use 'COALESCE' instead of 'IFNULL'.\r\n```\r\n Or this:\r\n\r\n```\r\nL:  21 | P:   9 | L060 | Use 'COALESCE' instead of 'NVL'.\r\n```\r\n\r\nAs appropriate.\r\n\r\nWhat do you think @jpy-git ?\r\n\n",
+      "gold_files": [
+        "src/sqlfluff/rules/L060.py"
+      ],
+      "source_sha256": "1ea8f4d056d1cfa4d44b9988d3d10bbd58771d579a49374e5b2a31969d20fbcb"
+    }
+  ]
+}
